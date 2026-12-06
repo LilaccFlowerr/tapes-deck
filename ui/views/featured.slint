@@ -1,8 +1,8 @@
 import { Theme } from "../theme.slint";
-import { Button } from "../components/button.slint";
 import { Cassette } from "../components/cassette.slint";
 import { FeaturedTape } from "../types.slint";
 import { View } from "../components/view.slint";
+import { DitherAurora, DitherBadge, DitherBadgeVariant, DitherButton, DitherButtonSize, DitherButtonVariant, DitherDivider, DitherEmptyState, DitherGradient, DitherIllustration, DitherPalette, DitherProgressBar, DitherText, DitherTextFill } from "@dither/lib.slint";
 
 component Case inherits TouchArea {
     in property <string> name;
@@ -23,6 +23,14 @@ component Case inherits TouchArea {
         background: Theme.sheet;
         clip: true;
 
+        DitherGradient {
+            y: 0;
+            height: root.taken ? 48px : 22px;
+            animate height { duration: 160ms; easing: ease-out; }
+            cell: 2px;
+            palette: [root.marker, Theme.sheet];
+        }
+
         Rectangle {
             x: 5px;
             y: 6px;
@@ -31,12 +39,6 @@ component Case inherits TouchArea {
             border-radius: 2px;
             border-width: 1px;
             border-color: Theme.text.with-alpha(0.22);
-        }
-
-        Rectangle {
-            y: 0;
-            height: 16px;
-            background: root.marker.with-alpha(0.78);
         }
 
         Text {
@@ -81,6 +83,10 @@ export component FeaturedView inherits View {
     property <bool> tried;
     property <length> shelf-height: 230px;
     property <length> shelf-y: root.height - root.shelf-height - 28px;
+    property <color> accent: Theme.marker(root.selected);
+
+    property <float> work: root.busy ? 1 : 0;
+    animate work { duration: 1200ms; easing: ease-in-out; }
 
     changed shown => {
         if root.shown {
@@ -88,26 +94,42 @@ export component FeaturedView inherits View {
         }
     }
 
-    back-button := TouchArea {
-        x: 32px;
-        y: 28px;
-        width: 90px;
-        height: 36px;
-        mouse-cursor: pointer;
-        clicked => { root.back(); }
+    Rectangle {
+        clip: true;
 
-        Text {
-            text: "← back";
-            font-family: Theme.font-hand;
-            font-size: 22px;
-            color: back-button.has-hover ? Theme.text : Theme.text-muted;
+        DitherAurora {
+            color: root.accent.mix(Theme.background, 0.55);
+            background: Theme.background;
+            curtains: 2;
+            intensity: 0.45 + root.work * 0.35;
+            glow: 0.6;
+            shimmer: 0.1;
+            cell: 4px;
+            speed: 0.35;
+            animated: root.shown;
+        }
+
+        Rectangle {
+            background: @radial-gradient(circle, Theme.background 0%, Theme.background 30%, Theme.background.transparentize(1) 70%);
         }
     }
 
-    if root.featured.length == 0: Text {
-        text: "featured tapes show up here when you're online";
-        font-size: 14px;
+    DitherButton {
+        x: 24px;
+        y: 22px;
+        width: 90px;
+        text: "← back";
+        size: DitherButtonSize.sm;
+        variant: DitherButtonVariant.outline;
         color: Theme.text-muted;
+        clicked => { root.back(); }
+    }
+
+    if root.featured.length == 0: DitherEmptyState {
+        illustration: DitherIllustration.planet;
+        title: "featured tapes show up here when you're online";
+        color: Theme.text-muted;
+        animate: root.shown;
     }
 
     if root.featured.length > 0: HorizontalLayout {
@@ -131,7 +153,7 @@ export component FeaturedView inherits View {
                     transform-rotation: -2deg;
                     name: tape.name;
                     subtitle: tape.description;
-                    marker: Theme.marker(root.selected);
+                    marker: root.accent;
                     playing: root.busy;
                 }
             }
@@ -139,16 +161,25 @@ export component FeaturedView inherits View {
 
         VerticalLayout {
             alignment: center;
-            spacing: 6px;
+            spacing: 10px;
             width: Math.min(360px, root.width - 64px - 400px - 48px);
 
-            Text {
-                text: tape.name;
-                font-family: Theme.font-hand;
-                font-size: 44px;
-                font-weight: 700;
-                color: Theme.text;
-                overflow: elide;
+            HorizontalLayout {
+                alignment: start;
+
+                DitherText {
+                    text: tape.name;
+                    font-size: 48px;
+                    fill: DitherTextFill.gradient;
+                    ink: Theme.text;
+                    backdrop: Theme.background;
+                    animated: false;
+                }
+            }
+
+            DitherDivider {
+                color: root.accent;
+                strength: 0.8;
             }
 
             Text {
@@ -160,17 +191,17 @@ export component FeaturedView inherits View {
 
             if tape.dependencies != "": VerticalLayout {
                 padding-top: 8px;
+                spacing: 6px;
 
-                Text {
-                    text: "needs";
-                    font-family: Theme.font-hand;
-                    font-size: 20px;
+                DitherDivider {
+                    label: "needs";
                     color: Theme.text-muted;
+                    strength: 0.4;
                 }
 
                 Text {
                     text: tape.dependencies;
-                    font-size: 14px;
+                    font-size: 13px;
                     color: Theme.text;
                     wrap: word-wrap;
                 }
@@ -180,50 +211,36 @@ export component FeaturedView inherits View {
                 alignment: start;
                 padding-top: 12px;
 
-                if !tape.installed: Button {
-                    width: 170px;
+                if !tape.installed: DitherButton {
+                    width: 150px;
                     text: root.busy ? "installing…" : "install";
-                    enabled: !root.busy;
+                    color: root.accent;
+                    loading: root.busy;
                     clicked => {
-                        root.tried = true;
-                        root.install(tape.name);
+                        if !root.busy {
+                            root.tried = true;
+                            root.install(tape.name);
+                        }
                     }
                 }
 
-                if tape.installed: Text {
+                if tape.installed: DitherBadge {
                     text: "already in your library";
-                    font-family: Theme.font-hand;
-                    font-size: 22px;
-                    color: Theme.text-muted;
+                    variant: DitherBadgeVariant.outline;
+                    color: root.accent;
                 }
             }
 
-            if root.busy: Rectangle {
-                height: 6px;
-                border-radius: 3px;
-                background: Theme.text.with-alpha(0.12);
-                clip: true;
-
-                Rectangle {
-                    x: 0;
-                    width: parent.width * Math.clamp(root.progress-value, 0, 1);
-                    border-radius: 3px;
-                    background: Theme.marker(root.selected);
-                    animate width { duration: 160ms; easing: ease-out; }
-                }
-            }
-
-            if root.busy: Text {
-                text: root.progress != "" ? root.progress : "getting started…";
-                font-size: 13px;
-                color: Theme.text-muted;
-                wrap: word-wrap;
+            if root.busy: DitherProgressBar {
+                label: root.progress != "" ? root.progress : "getting started…";
+                value: Math.clamp(root.progress-value, 0, 1) * 100;
+                color: root.accent;
             }
 
             if root.tried && !root.busy && root.status != "": Text {
                 text: root.status;
-                font-size: 13px;
-                color: #e86f8a;
+                font-size: 12px;
+                color: DitherPalette.red;
                 wrap: word-wrap;
             }
         }
@@ -252,20 +269,24 @@ export component FeaturedView inherits View {
         }
     }
 
-    Rectangle {
+    DitherDivider {
         x: 40px;
         y: root.shelf-y + root.shelf-height - 20px;
         width: root.width - 80px;
-        height: 2px;
-        background: Theme.text;
+        thickness: 2;
+        color: Theme.text;
+        strength: 0.9;
+        fade: 0.2;
     }
 
-    Rectangle {
+    DitherDivider {
         x: 44px;
         y: root.shelf-y + root.shelf-height - 12px;
         width: root.width - 88px;
-        height: 1.4px;
-        background: Theme.text.with-alpha(0.8);
+        thickness: 1;
+        color: Theme.text;
+        strength: 0.6;
+        fade: 0.2;
     }
 
     for pos in [100px, root.width - 100px - 30px]: Rectangle {
