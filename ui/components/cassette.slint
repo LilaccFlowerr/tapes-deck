@@ -1,6 +1,7 @@
 import { Theme } from "../theme.slint";
 import { InkPath } from "ink-path.slint";
 import { Sketch } from "sketch-paths.slint";
+import { DitherGradient, DitherText } from "@dither/lib.slint";
 
 component CassetteLine inherits InkPath {
     width: 400px;
@@ -26,7 +27,7 @@ component Hole inherits Dot {
     commands: Sketch.hole;
 }
 
-component HatchedShadow inherits Rectangle {
+component DitherShadow inherits Rectangle {
     x: 9px;
     y: 10px;
     width: 396px;
@@ -34,14 +35,29 @@ component HatchedShadow inherits Rectangle {
     border-radius: 22px;
     clip: true;
 
-    InkPath {
-        width: 420px;
-        height: 280px;
-        vw: 420;
-        vh: 280;
-        stroke: Theme.text-muted.with-alpha(0.55);
-        stroke-width: 1px;
-        commands: Sketch.hatch;
+    DitherGradient {
+        angle: 135deg;
+        from: 0.35;
+        to: 0.6;
+        cell: 3px;
+        palette: [transparent, Theme.text-muted.with-alpha(0.6)];
+    }
+}
+
+component BodyLight inherits Rectangle {
+    x: 14px;
+    y: 14px;
+    width: 372px;
+    height: 228px;
+    border-radius: 18px;
+    clip: true;
+
+    DitherGradient {
+        angle: 0deg;
+        from: 0.24;
+        to: -0.15;
+        cell: 3px;
+        palette: [transparent, Theme.text.with-alpha(0.5)];
     }
 }
 
@@ -66,14 +82,24 @@ component MarkerBand inherits Rectangle {
     height: 66px;
     clip: true;
 
-    InkPath {
-        width: 352px;
-        height: 66px;
-        vw: 352;
-        vh: 66;
-        stroke: root.marker.with-alpha(0.7);
-        stroke-width: 12px;
-        commands: Sketch.scribble;
+    DitherGradient {
+        x: 0;
+        width: parent.width / 2;
+        angle: 90deg;
+        from: 0.08;
+        to: 1;
+        cell: 3px;
+        palette: [transparent, root.marker.with-alpha(0.9)];
+    }
+
+    DitherGradient {
+        x: parent.width / 2;
+        width: parent.width / 2;
+        angle: 90deg;
+        from: 1;
+        to: 0.08;
+        cell: 3px;
+        palette: [transparent, root.marker.with-alpha(0.9)];
     }
 
     Wave {
@@ -98,25 +124,31 @@ component TapeTitle inherits Rectangle {
     width: 292px;
     height: 70px;
 
-    Text {
+    Rectangle {
         x: 0;
         y: 0;
         width: 270px;
-        text: root.name;
-        font-family: Theme.font-hand;
-        font-size: 40px;
-        font-weight: 700;
-        color: Theme.text;
-        overflow: elide;
+        height: 44px;
+        clip: true;
+
+        DitherText {
+            x: 0;
+            y: 0;
+            text: root.name;
+            font-size: 30px;
+            ink: Theme.text;
+            backdrop: Theme.sheet;
+            to: 0.8;
+            animated: false;
+        }
     }
 
     Text {
         x: 2px;
-        y: 46px;
+        y: 48px;
         width: 290px;
         text: root.subtitle;
-        font-family: Theme.font-hand;
-        font-size: 17px;
+        font-size: 16px;
         color: Theme.text-muted;
         overflow: elide;
     }
@@ -128,6 +160,23 @@ component SideBadge inherits Rectangle {
 
     width: 44px;
     height: 44px;
+
+    Rectangle {
+        x: 5px;
+        y: 5px;
+        width: 34px;
+        height: 34px;
+        border-radius: 17px;
+        clip: true;
+
+        DitherGradient {
+            angle: 135deg;
+            from: 0.95;
+            to: 0.2;
+            cell: 2px;
+            palette: [transparent, root.marker];
+        }
+    }
 
     InkPath {
         width: parent.width;
@@ -141,8 +190,7 @@ component SideBadge inherits Rectangle {
 
     Text {
         text: root.side;
-        font-family: Theme.font-hand;
-        font-size: 28px;
+        font-size: 18px;
         font-weight: 700;
         color: Theme.text;
     }
@@ -249,13 +297,15 @@ export component Cassette inherits Rectangle {
         }
     }
 
-    HatchedShadow { }
+    DitherShadow { }
 
     CassetteLine {
         commands: Sketch.body1;
         fill: Theme.sheet;
         stroke-width: 2px;
     }
+
+    BodyLight { }
 
     CassetteLine {
         commands: Sketch.body2;

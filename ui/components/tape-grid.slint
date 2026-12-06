@@ -1,6 +1,7 @@
 import { Theme } from "../theme.slint";
 import { Cassette } from "cassette.slint";
 import { TapeInfo } from "../types.slint";
+import { DitherDivider, DitherText } from "@dither/lib.slint";
 
 export component TapeGrid inherits Rectangle {
     in property <[TapeInfo]> tapes;
@@ -26,24 +27,28 @@ export component TapeGrid inherits Rectangle {
     spacing: 16px;
 
     HorizontalLayout {
-        spacing: 10px;
         alignment: start;
+        spacing: 10px;
 
-        Text {
+        DitherText {
             text: "my tapes";
-            font-family: Theme.font-hand;
             font-size: 32px;
-            font-weight: 700;
-            color: Theme.text;
+            ink: Theme.marker(4);
+            backdrop: transparent;
+            animated: false;
         }
 
         Text {
             text: "(" + root.tapes.length + ")";
-            font-family: Theme.font-hand;
-            font-size: 22px;
+            font-size: 14px;
             color: Theme.text-muted;
             vertical-alignment: center;
         }
+    }
+
+    DitherDivider {
+        color: Theme.text-muted;
+        strength: 0.4;
     }
 
     grid := Flickable {
@@ -103,7 +108,6 @@ export component TapeGrid inherits Rectangle {
         height: 256px;
         visible: root.ejecting;
         transform-scale: root.bay-scale + (root.card-size - root.bay-scale) * self.t + 0.1 * self.arc;
-        transform-rotation: -6deg * self.arc;
         animate t {
             duration: root.ejecting ? 600ms : 0ms;
             easing: cubic-bezier(0.3, 0.7, 0.3, 1.2);

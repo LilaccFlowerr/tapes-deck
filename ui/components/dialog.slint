@@ -1,17 +1,25 @@
 import { Theme } from "../theme.slint";
+import { DitherCard, DitherGradient } from "@dither/lib.slint";
 
 export component Dialog inherits Rectangle {
     in property <bool> open;
     in property <length> card-width: 440px;
     in property <length> card-height: 250px;
-    in property <color> accent: Theme.text-muted.with-alpha(0.4);
+    in property <color> accent: Theme.text-muted;
 
     callback dismissed();
 
-    background: #000000a0;
+    background: #00000060;
     visible: root.opacity > 0.01;
     opacity: root.open ? 1 : 0;
     animate opacity { duration: 160ms; easing: ease-out; }
+
+    DitherGradient {
+        from: 0.5;
+        to: 0.5;
+        cell: 3px;
+        palette: [transparent, #000000];
+    }
 
     TouchArea {
         clicked => { root.dismissed(); }
@@ -20,10 +28,6 @@ export component Dialog inherits Rectangle {
     Rectangle {
         width: Math.min(root.card-width, root.width - 48px);
         height: Math.min(root.card-height, root.height - 48px);
-        background: Theme.sheet;
-        border-radius: 12px;
-        border-width: 1.5px;
-        border-color: root.accent;
         transform-scale: root.open ? 1 : 0.92;
         animate transform-scale {
             duration: root.open ? 280ms : 140ms;
@@ -32,9 +36,11 @@ export component Dialog inherits Rectangle {
 
         TouchArea { }
 
-        VerticalLayout {
-            padding: 28px;
+        DitherCard {
+            color: root.accent;
+            inset: 28px;
             spacing: 12px;
+            animated: false;
 
             @children
         }

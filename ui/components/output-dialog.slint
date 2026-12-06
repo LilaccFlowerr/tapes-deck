@@ -1,5 +1,5 @@
 import { Theme } from "../theme.slint";
-import { Button } from "button.slint";
+import { DitherButton, DitherButtonVariant, DitherEngine, DitherText, DitherTheme } from "@dither/lib.slint";
 import { Dialog } from "dialog.slint";
 
 export component OutputDialog inherits Dialog {
@@ -8,12 +8,16 @@ export component OutputDialog inherits Dialog {
     card-width: 720px;
     card-height: 520px;
 
-    Text {
-        text: "last output";
-        font-family: Theme.font-hand;
-        font-size: 34px;
-        font-weight: 700;
-        color: Theme.text;
+    HorizontalLayout {
+        alignment: start;
+
+        DitherText {
+            text: "last output";
+            font-size: 32px;
+            ink: Theme.text;
+            backdrop: DitherEngine.mix(DitherTheme.background, DitherTheme.foreground, 0.04);
+            animated: false;
+        }
     }
 
     output-view := Flickable {
@@ -33,9 +37,11 @@ export component OutputDialog inherits Dialog {
     HorizontalLayout {
         alignment: end;
 
-        Button {
+        DitherButton {
             width: 110px;
             text: "close";
+            variant: DitherButtonVariant.outline;
+            color: Theme.text-muted;
             clicked => { root.dismissed(); }
         }
     }

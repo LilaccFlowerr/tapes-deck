@@ -1,5 +1,6 @@
 import { Cassette } from "cassette.slint";
-import { Button } from "button.slint";
+import { Theme } from "../theme.slint";
+import { DitherButton, DitherButtonSize, DitherButtonVariant, DitherGradient } from "@dither/lib.slint";
 
 export component Player inherits Rectangle {
     in property <bool> loaded;
@@ -23,10 +24,44 @@ export component Player inherits Rectangle {
         }
     }
 
+    Rectangle {
+        x: 14px;
+        y: 16px;
+        width: 502px;
+        height: 422px;
+        border-radius: 30px;
+        clip: true;
+
+        DitherGradient {
+            angle: 135deg;
+            from: 0.35;
+            to: 0.6;
+            cell: 3px;
+            palette: [transparent, Theme.text-muted.with-alpha(0.6)];
+        }
+    }
+
     Image {
         width: parent.width;
         height: parent.height;
         source: @image-url("../../assets/player.svg");
+    }
+
+    Rectangle {
+        x: 16px;
+        y: 16px;
+        width: 478px;
+        height: 90px;
+        border-radius: 16px;
+        clip: true;
+
+        DitherGradient {
+            angle: 180deg;
+            from: 0.26;
+            to: -0.05;
+            cell: 3px;
+            palette: [transparent, Theme.text.with-alpha(0.5)];
+        }
     }
 
     cassette := Cassette {
@@ -40,13 +75,20 @@ export component Player inherits Rectangle {
         playing: root.loaded && root.playing;
     }
 
-    if root.show-eject: Button {
+    if root.show-eject: DitherButton {
         x: 344px;
         y: 30px;
         width: 132px;
-        height: 44px;
         text: root.busy ? "busy…" : "⏏  eject";
-        enabled: root.loaded && !root.busy;
-        clicked => { root.eject(); }
+        size: DitherButtonSize.lg;
+        variant: DitherButtonVariant.outline;
+        color: root.loaded ? root.marker : Theme.text-muted;
+        enabled: root.loaded;
+        loading: root.busy;
+        clicked => {
+            if !root.busy {
+                root.eject();
+            }
+        }
     }
 }

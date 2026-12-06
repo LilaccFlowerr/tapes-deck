@@ -1,8 +1,18 @@
 import { Theme } from "../theme.slint";
+import { DitherGradient } from "@dither/lib.slint";
 
 export component Panel inherits Rectangle {
     border-radius: 20px;
-    background: Theme.sheet.with-alpha(0.6);
+    background: Theme.sheet;
     border-width: 1px;
     border-color: Theme.text-muted.with-alpha(0.2);
+    clip: true;
+
+    DitherGradient {
+        angle: 135deg;
+        from: 0.2;
+        to: -0.25;
+        cell: 3px;
+        palette: [transparent, Theme.text.with-alpha(0.3)];
+    }
 }

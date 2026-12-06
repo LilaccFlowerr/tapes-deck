@@ -1,5 +1,5 @@
 import { Theme } from "../theme.slint";
-import { Button } from "button.slint";
+import { DitherButton, DitherButtonVariant, DitherEngine, DitherText, DitherTheme } from "@dither/lib.slint";
 import { Dialog } from "dialog.slint";
 
 export component SwapDialog inherits Dialog {
@@ -9,18 +9,21 @@ export component SwapDialog inherits Dialog {
 
     callback confirmed();
 
-    Text {
-        text: "swap tapes?";
-        font-family: Theme.font-hand;
-        font-size: 34px;
-        font-weight: 700;
-        color: Theme.text;
+    HorizontalLayout {
+        alignment: start;
+
+        DitherText {
+            text: "swap tapes?";
+            font-size: 32px;
+            ink: root.accent;
+            backdrop: DitherEngine.mix(DitherTheme.background, DitherTheme.foreground, 0.04);
+            animated: false;
+        }
     }
 
     Text {
         text: root.from-name + " gets ejected first";
-        font-family: Theme.font-hand;
-        font-size: 22px;
+        font-size: 15px;
         color: Theme.text;
         wrap: word-wrap;
     }
@@ -28,8 +31,7 @@ export component SwapDialog inherits Dialog {
     Text {
         text: "then " + root.to-name + " goes in"
             + (root.eject-hooks > 0 ? " · " + root.eject-hooks + " eject hooks run" : "");
-        font-family: Theme.font-hand;
-        font-size: 19px;
+        font-size: 13px;
         color: Theme.text-muted;
         wrap: word-wrap;
     }
@@ -38,15 +40,18 @@ export component SwapDialog inherits Dialog {
         alignment: end;
         spacing: 16px;
 
-        Button {
+        DitherButton {
             width: 110px;
             text: "cancel";
+            variant: DitherButtonVariant.outline;
+            color: Theme.text-muted;
             clicked => { root.dismissed(); }
         }
 
-        Button {
+        DitherButton {
             width: 130px;
             text: "swap";
+            color: root.accent;
             clicked => { root.confirmed(); }
         }
     }

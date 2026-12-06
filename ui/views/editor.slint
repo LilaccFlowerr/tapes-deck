@@ -1,25 +1,7 @@
 import { Theme } from "../theme.slint";
-import { Button } from "../components/button.slint";
 import { Panel } from "../components/panel.slint";
 import { View } from "../components/view.slint";
-
-component Nudge inherits TouchArea {
-    in property <string> glyph;
-    in property <bool> active: true;
-
-    width: 24px;
-    enabled: root.active;
-    mouse-cursor: root.active ? MouseCursor.pointer : MouseCursor.default;
-    opacity: root.active ? (root.has-hover ? 1 : 0.55) : 0.15;
-
-    Text {
-        text: root.glyph;
-        font-size: 18px;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-        color: Theme.text;
-    }
-}
+import { DitherAurora, DitherButton, DitherButtonSize, DitherButtonVariant, DitherDivider, DitherFill, DitherInput, DitherInputSize, DitherOrientation, DitherPalette, DitherTabs, DitherTabsVariant, DitherText } from "@dither/lib.slint";
 
 component Track inherits Rectangle {
     in property <int> number;
@@ -34,12 +16,14 @@ component Track inherits Rectangle {
     callback down();
     callback remove();
 
-    height: 52px;
+    height: 64px;
 
-    Rectangle {
-        y: parent.height - 1px;
-        height: 1px;
-        background: Theme.text-muted.with-alpha(0.25);
+    DitherDivider {
+        y: parent.height - 2px;
+        width: parent.width;
+        height: 2px;
+        color: Theme.text-muted;
+        strength: 0.3;
     }
 
     Text {
@@ -47,9 +31,8 @@ component Track inherits Rectangle {
         width: 30px;
         height: parent.height;
         text: root.number + ".";
-        font-family: Theme.font-hand;
-        font-size: 26px;
-        font-weight: 700;
+        font-size: 16px;
+        font-weight: 600;
         color: root.marker;
         horizontal-alignment: right;
         vertical-alignment: center;
@@ -57,50 +40,57 @@ component Track inherits Rectangle {
 
     Text {
         x: 40px;
-        y: 7px;
-        width: parent.width - 120px;
+        y: 4px;
+        width: parent.width - 170px;
         text: root.note;
         font-size: 13px;
         color: Theme.text;
         overflow: elide;
     }
 
-    Rectangle {
+    DitherInput {
         x: 40px;
-        y: 26px;
-        width: parent.width - 120px;
-        height: 22px;
-        clip: true;
-
-        input := TextInput {
-            width: parent.width;
-            height: parent.height;
-            vertical-alignment: center;
-            single-line: true;
-            text: root.text;
-            font-family: "JetBrains Mono";
-            font-size: 12px;
-            color: Theme.text-muted;
-            edited => { root.edited(self.text); }
-            init => {
-                if self.text == "" {
-                    self.focus();
-                }
-            }
-        }
-
-        if input.text == "": Text {
-            text: "type a command";
-            font-family: Theme.font-hand;
-            font-size: 20px;
-            color: Theme.text-muted.with-alpha(0.5);
-            vertical-alignment: center;
-        }
+        y: 24px;
+        width: parent.width - 170px;
+        size: DitherInputSize.sm;
+        text: root.text;
+        placeholder: "type a command";
+        fill: DitherFill.solid;
+        color: root.marker;
+        edited(text) => { root.edited(text); }
     }
 
-    Nudge { x: parent.width - 72px; height: parent.height; glyph: "↑"; active: !root.first; clicked => { root.up(); } }
-    Nudge { x: parent.width - 48px; height: parent.height; glyph: "↓"; active: !root.last; clicked => { root.down(); } }
-    Nudge { x: parent.width - 24px; height: parent.height; glyph: "×"; clicked => { root.remove(); } }
+    DitherButton {
+        x: parent.width - 120px;
+        y: (parent.height - self.height) / 2;
+        text: "↑";
+        size: DitherButtonSize.icon;
+        variant: DitherButtonVariant.outline;
+        color: Theme.text-muted;
+        enabled: !root.first;
+        clicked => { root.up(); }
+    }
+
+    DitherButton {
+        x: parent.width - 80px;
+        y: (parent.height - self.height) / 2;
+        text: "↓";
+        size: DitherButtonSize.icon;
+        variant: DitherButtonVariant.outline;
+        color: Theme.text-muted;
+        enabled: !root.last;
+        clicked => { root.down(); }
+    }
+
+    DitherButton {
+        x: parent.width - 40px;
+        y: (parent.height - self.height) / 2;
+        text: "×";
+        size: DitherButtonSize.icon;
+        variant: DitherButtonVariant.outline;
+        color: DitherPalette.red;
+        clicked => { root.remove(); }
+    }
 }
 
 component TrackList inherits VerticalLayout {
@@ -114,18 +104,17 @@ component TrackList inherits VerticalLayout {
     callback removed(int);
     callback moved(int, int);
 
-    property <length> track-height: 52px;
+    property <length> track-height: 64px;
 
     if root.hooks.length == 0: Text {
         height: 36px;
         text: root.empty-text;
-        font-family: Theme.font-hand;
-        font-size: 22px;
+        font-size: 14px;
         color: Theme.text-muted.with-alpha(0.6);
         vertical-alignment: center;
     }
 
-    property <length> content: root.hooks.length * root.track-height + 40px;
+    property <length> content: root.hooks.length * root.track-height + 56px;
 
     Rectangle {
         vertical-stretch: 1;
@@ -151,23 +140,17 @@ component TrackList inherits VerticalLayout {
                 remove => { root.removed(i); }
             }
 
-            add := TouchArea {
-                y: root.hooks.length * root.track-height;
-                width: parent.width;
-                height: 40px;
-                mouse-cursor: pointer;
+            DitherButton {
+                x: 40px;
+                y: root.hooks.length * root.track-height + 12px;
+                width: parent.width - 40px;
+                text: "+ add track";
+                variant: DitherButtonVariant.outline;
+                fill: DitherFill.dotted;
+                color: root.marker;
                 clicked => {
                     root.added();
                     list.content-y = Math.min(0px, list.height - root.content);
-                }
-
-                Text {
-                    x: 40px;
-                    text: "+ add track";
-                    font-family: Theme.font-hand;
-                    font-size: 24px;
-                    color: add.has-hover ? root.marker : Theme.text-muted;
-                    vertical-alignment: center;
                 }
             }
         }
@@ -191,17 +174,14 @@ component Summary inherits Rectangle {
 
     pure callback describe(string) -> string;
 
-    Text {
+    DitherText {
         x: 0px;
         y: 0px;
-        width: parent.width;
-        height: 28px;
         text: root.title + " · " + root.hooks.length;
-        font-family: Theme.font-hand;
-        font-size: 26px;
-        font-weight: 700;
-        color: root.marker;
-        vertical-alignment: center;
+        font-size: 22px;
+        ink: root.marker;
+        backdrop: Theme.sheet;
+        animated: false;
     }
 
     Text {
@@ -242,10 +222,11 @@ component Hint inherits HorizontalLayout {
 
     spacing: 12px;
 
-    Rectangle {
-        width: 3px;
-        border-radius: 2px;
-        background: root.marker;
+    DitherDivider {
+        orientation: DitherOrientation.vertical;
+        thickness: 3;
+        color: root.marker;
+        strength: 0.9;
     }
 
     Text {
@@ -254,31 +235,6 @@ component Hint inherits HorizontalLayout {
         wrap: word-wrap;
         font-size: 14px;
         color: Theme.text-muted;
-    }
-}
-
-component Tab inherits TouchArea {
-    in property <string> label;
-    in property <bool> selected;
-    in property <color> marker;
-
-    mouse-cursor: pointer;
-    width: text.preferred-width + 18px;
-
-    text := Text {
-        text: root.label;
-        font-family: Theme.font-hand;
-        font-size: 26px;
-        font-weight: root.selected ? 700 : 400;
-        color: root.selected || root.has-hover ? Theme.text : Theme.text-muted;
-    }
-
-    Rectangle {
-        y: parent.height - 4px;
-        height: 3px;
-        border-radius: 2px;
-        width: root.selected ? parent.width : 0;
-        background: root.marker;
     }
 }
 
@@ -303,8 +259,24 @@ export component EditorView inherits View {
     property <color> marker: Theme.marker(root.step);
 
     changed shown => {
-        if root.shown {
+        if !root.shown {
             root.step = 0;
+        }
+    }
+
+    Rectangle {
+        clip: true;
+
+        DitherAurora {
+            color: root.marker.mix(Theme.background, 0.55);
+            background: Theme.background;
+            curtains: 2;
+            intensity: 0.5;
+            glow: 0.6;
+            shimmer: 0.1;
+            cell: 4px;
+            speed: 0.35;
+            animated: root.shown;
         }
     }
 
@@ -312,16 +284,14 @@ export component EditorView inherits View {
         width: Math.min(600px, root.width - 48px);
         height: Math.min(560px, root.height - 32px);
 
-        Text {
+        DitherText {
             x: 32px;
             y: 26px;
-            width: parent.width - 64px;
             text: "set up " + root.tape;
-            font-family: Theme.font-hand;
             font-size: 40px;
-            font-weight: 700;
-            color: Theme.text;
-            overflow: elide;
+            ink: root.marker;
+            backdrop: Theme.sheet;
+            animated: false;
         }
 
         Text {
@@ -332,20 +302,15 @@ export component EditorView inherits View {
             color: Theme.text-muted;
         }
 
-        HorizontalLayout {
+        DitherTabs {
             x: 32px;
             y: 100px;
             width: parent.width - 64px;
-            height: 36px;
-            spacing: 22px;
-            alignment: start;
-
-            for step-name[i] in ["about", "insert", "eject", "finish"]: Tab {
-                label: step-name;
-                selected: root.step == i;
-                marker: Theme.marker(i);
-                clicked => { root.step = i; }
-            }
+            tabs: ["about", "insert", "eject", "finish"];
+            current <=> root.step;
+            variant: DitherTabsVariant.underline;
+            color: root.marker;
+            animated: root.shown;
         }
 
         body := Rectangle {
@@ -366,43 +331,18 @@ export component EditorView inherits View {
                     text: "A tape.toml is the ID card of a tape: its name, a short description and its hooks. Hooks are small commands that run when something happens to the tape. We'll go through them one by one.";
                 }
 
-                Rectangle {
-                    height: label.preferred-height;
-                    border-radius: 10px;
-                    border-width: 1.5px;
-                    border-color: Theme.text-muted.with-alpha(0.3);
-                    background: Theme.background.with-alpha(0.5);
+                DitherInput {
+                    label: "name";
+                    text <=> root.name;
+                    fill: DitherFill.solid;
+                    color: root.marker;
+                }
 
-                    Rectangle {
-                        x: 28px;
-                        y: -8px;
-                        width: 60px;
-                        height: 16px;
-                        background: root.marker.with-alpha(0.8);
-                        transform-rotation: -3deg;
-                    }
-
-                    label := VerticalLayout {
-                        padding: 18px;
-                        padding-top: 24px;
-                        spacing: 2px;
-
-                        TextInput {
-                            single-line: true;
-                            wrap: no-wrap;
-                            text <=> root.name;
-                            font-family: Theme.font-hand;
-                            font-size: 46px;
-                            font-weight: 700;
-                            color: Theme.text;
-                        }
-                        TextInput {
-                            wrap: word-wrap;
-                            text <=> root.desc;
-                            font-size: 14px;
-                            color: Theme.text-muted;
-                        }
-                    }
+                DitherInput {
+                    label: "description";
+                    text <=> root.desc;
+                    fill: DitherFill.solid;
+                    color: Theme.text-muted;
                 }
             }
 
@@ -421,20 +361,8 @@ export component EditorView inherits View {
                         : "These run right after you eject the tape. Your old config is back by then, but whatever the tape started has been stopped. Type the commands that bring your own setup back, in the order they should run.";
                 }
 
-                if root.step == 2: Text {
-                    x: 0px;
-                    y: 80px;
-                    height: 34px;
-                    text: "revive your own config here";
-                    font-family: Theme.font-hand;
-                    font-size: 26px;
-                    font-weight: 700;
-                    color: root.marker;
-                    vertical-alignment: center;
-                }
-
                 TrackList {
-                    y: root.step == 1 ? 84px : 118px;
+                    y: 84px;
                     width: parent.width;
                     height: parent.height - self.y;
                     hooks: root.step == 1 ? root.insert-hooks : root.eject-hooks;
@@ -463,18 +391,14 @@ export component EditorView inherits View {
                     text: "This is what you set up. Save writes it to the tape.toml of this tape.";
                 }
 
-                Text {
+                DitherText {
                     x: 0px;
                     y: 80px;
-                    width: parent.width;
-                    height: 34px;
                     text: root.name != "" ? root.name : "(no name)";
-                    font-family: Theme.font-hand;
                     font-size: 30px;
-                    font-weight: 700;
-                    color: Theme.text;
-                    overflow: elide;
-                    vertical-alignment: center;
+                    ink: Theme.text;
+                    backdrop: Theme.sheet;
+                    animated: false;
                 }
 
                 Text {
@@ -532,19 +456,19 @@ export component EditorView inherits View {
             height: 42px;
             spacing: 12px;
 
-            Button { width: 110px; text: "skip"; clicked => { root.skip(); } }
+            DitherButton { width: 110px; text: "skip"; variant: DitherButtonVariant.outline; color: Theme.text-muted; clicked => { root.skip(); } }
             Text {
                 horizontal-stretch: 1;
                 text: root.error;
-                font-size: 13px;
-                color: #e86f8a;
+                font-size: 12px;
+                color: DitherPalette.red;
                 overflow: elide;
                 horizontal-alignment: center;
                 vertical-alignment: center;
             }
-            if root.step > 0: Button { width: 110px; text: "back"; clicked => { root.step -= 1; } }
-            if root.step < 3: Button { width: 130px; text: "next"; clicked => { root.step += 1; } }
-            if root.step == 3: Button { width: 130px; text: "save"; clicked => { root.save(); } }
+            if root.step > 0: DitherButton { width: 110px; text: "back"; variant: DitherButtonVariant.outline; color: Theme.text; clicked => { root.step -= 1; } }
+            if root.step < 3: DitherButton { width: 130px; text: "next"; color: root.marker; clicked => { root.step += 1; } }
+            if root.step == 3: DitherButton { width: 130px; text: "save"; color: root.marker; clicked => { root.save(); } }
         }
     }
 }
