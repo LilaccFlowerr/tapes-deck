@@ -1,7 +1,7 @@
 import { Theme } from "../theme.slint";
-import { Button } from "../components/button.slint";
 import { Panel } from "../components/panel.slint";
 import { View } from "../components/view.slint";
+import { DitherAurora, DitherButton, DitherButtonVariant, DitherPalette, DitherProgressBar, DitherProgressSize } from "@dither/lib.slint";
 
 component Nudge inherits TouchArea {
     in property <string> glyph;
@@ -260,25 +260,31 @@ component Hint inherits HorizontalLayout {
 component Tab inherits TouchArea {
     in property <string> label;
     in property <bool> selected;
+    in property <bool> done;
+    in property <bool> animated: true;
     in property <color> marker;
 
     mouse-cursor: pointer;
-    width: text.preferred-width + 18px;
+    horizontal-stretch: 1;
 
-    text := Text {
-        text: root.label;
-        font-family: Theme.font-hand;
-        font-size: 26px;
-        font-weight: root.selected ? 700 : 400;
-        color: root.selected || root.has-hover ? Theme.text : Theme.text-muted;
-    }
+    VerticalLayout {
+        spacing: 6px;
 
-    Rectangle {
-        y: parent.height - 4px;
-        height: 3px;
-        border-radius: 2px;
-        width: root.selected ? parent.width : 0;
-        background: root.marker;
+        Text {
+            text: root.label;
+            font-family: Theme.font-hand;
+            font-size: 26px;
+            font-weight: root.selected ? 700 : 400;
+            color: root.selected || root.has-hover ? Theme.text : Theme.text-muted;
+        }
+
+        DitherProgressBar {
+            hide-label: true;
+            size: DitherProgressSize.sm;
+            value: root.done ? 100 : 0;
+            color: root.marker;
+            animate: root.animated;
+        }
     }
 }
 
@@ -305,6 +311,22 @@ export component EditorView inherits View {
     changed shown => {
         if root.shown {
             root.step = 0;
+        }
+    }
+
+    Rectangle {
+        clip: true;
+
+        DitherAurora {
+            color: root.marker.mix(Theme.background, 0.55);
+            background: Theme.background;
+            curtains: 2;
+            intensity: 0.5;
+            glow: 0.6;
+            shimmer: 0.1;
+            cell: 4px;
+            speed: 0.35;
+            animated: root.shown;
         }
     }
 
@@ -336,13 +358,14 @@ export component EditorView inherits View {
             x: 32px;
             y: 100px;
             width: parent.width - 64px;
-            height: 36px;
-            spacing: 22px;
-            alignment: start;
+            height: 44px;
+            spacing: 14px;
 
             for step-name[i] in ["about", "insert", "eject", "finish"]: Tab {
                 label: step-name;
                 selected: root.step == i;
+                done: i <= root.step;
+                animated: root.opacity >= 1;
                 marker: Theme.marker(i);
                 clicked => { root.step = i; }
             }
@@ -532,19 +555,19 @@ export component EditorView inherits View {
             height: 42px;
             spacing: 12px;
 
-            Button { width: 110px; text: "skip"; clicked => { root.skip(); } }
+            DitherButton { width: 110px; text: "skip"; variant: DitherButtonVariant.outline; color: Theme.text-muted; clicked => { root.skip(); } }
             Text {
                 horizontal-stretch: 1;
                 text: root.error;
-                font-size: 13px;
-                color: #e86f8a;
+                font-size: 12px;
+                color: DitherPalette.red;
                 overflow: elide;
                 horizontal-alignment: center;
                 vertical-alignment: center;
             }
-            if root.step > 0: Button { width: 110px; text: "back"; clicked => { root.step -= 1; } }
-            if root.step < 3: Button { width: 130px; text: "next"; clicked => { root.step += 1; } }
-            if root.step == 3: Button { width: 130px; text: "save"; clicked => { root.save(); } }
+            if root.step > 0: DitherButton { width: 110px; text: "back"; variant: DitherButtonVariant.outline; color: Theme.text; clicked => { root.step -= 1; } }
+            if root.step < 3: DitherButton { width: 130px; text: "next"; color: root.marker; clicked => { root.step += 1; } }
+            if root.step == 3: DitherButton { width: 130px; text: "save"; color: root.marker; clicked => { root.save(); } }
         }
     }
 }
