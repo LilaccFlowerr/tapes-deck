@@ -1,8 +1,6 @@
 import { Theme } from "../theme.slint";
-import { Button } from "../components/button.slint";
-import { Field } from "../components/field.slint";
-import { Panel } from "../components/panel.slint";
 import { View } from "../components/view.slint";
+import { DitherButton, DitherButtonSize, DitherButtonVariant, DitherDivider, DitherFill, DitherInput, DitherLogo, DitherLogoEffect, DitherAurora, DitherProgressBar } from "@dither/lib.slint";
 
 export component InstallView inherits View {
     in property <bool> busy;
@@ -15,6 +13,17 @@ export component InstallView inherits View {
 
     property <bool> tried;
     property <bool> ready: source.text != "" && !root.busy;
+    property <bool> wide: root.width >= 960px;
+    property <bool> filled: name.text != "" || source.text != "";
+
+    property <length> form-width: 380px;
+    property <length> hero-width: Math.min(420px, root.width * 0.36);
+    property <length> hero-height: root.hero-width * 609 / 803;
+    property <length> gap: 64px;
+    property <length> left: (root.width - root.hero-width - root.gap - root.form-width) / 2;
+
+    property <float> work: root.busy ? 1 : 0;
+    animate work { duration: 1200ms; easing: ease-in-out; }
 
     changed shown => {
         if root.shown {
@@ -33,108 +42,134 @@ export component InstallView inherits View {
         }
     }
 
-    Panel {
-        width: Math.min(480px, root.width - 48px);
-        height: card.preferred-height + 56px;
+    DitherAurora {
+        color: Theme.marker(4).mix(Theme.background, 0.55);
+        background: Theme.background;
+        curtains: 2;
+        intensity: 0.55 + root.work * 0.3;
+        glow: 0.6;
+        shimmer: 0.1;
+        cell: 4px;
+        speed: 0.35;
+        animated: root.shown;
+    }
 
-        card := VerticalLayout {
-            x: 28px;
-            y: 28px;
-            width: parent.width - 56px;
-            alignment: start;
-            spacing: 14px;
+    if root.wide: Rectangle {
+        x: root.left;
+        width: root.hero-width;
+        height: root.hero-height;
+
+        Rectangle {
+            width: parent.width * 1.3;
+            height: parent.width * 1.3;
+            background: @radial-gradient(circle, Theme.background 0%, Theme.background 35%, Theme.background.transparentize(1) 70%);
+        }
+
+        DitherLogo {
+            y: 0;
+            height: root.hero-height;
+            source: @image-url("../../assets/add-tape.png");
+            fill: DitherFill.dotted;
+            cell: 2px;
+            ink: root.filled ? Theme.marker(4) : Theme.text;
+            effect: root.busy ? DitherLogoEffect.scan : DitherLogoEffect.shimmer;
+            period: root.busy ? 2.4s : 8s;
+            animate: root.shown;
+        }
+    }
+
+    Rectangle {
+        x: root.wide ? root.left + root.hero-width + root.gap : (root.width - root.form-width) / 2;
+        width: root.form-width;
+
+        VerticalLayout {
+            width: Math.min(root.form-width, root.width - 48px);
+            height: self.preferred-height;
+            spacing: 18px;
 
             Text {
                 text: "add a tape";
                 font-family: Theme.font-hand;
-                font-size: 40px;
+                font-size: 52px;
                 font-weight: 700;
                 color: Theme.text;
             }
 
-            source := Field {
-                label: "source";
-                placeholder: "user/repo, url or path";
-                accepted => { root.submit(); }
+            DitherDivider {
+                color: Theme.marker(4);
+                strength: 0.5;
             }
 
-            name := Field {
+            source := DitherInput {
+                label: "source";
+                placeholder: "user/repo, url or path";
+                fill: DitherFill.solid;
+                color: Theme.text-muted;
+                enabled: !root.busy;
+                error: root.tried && !root.busy ? root.status : "";
+                accepted(_) => { root.submit(); }
+            }
+
+            name := DitherInput {
                 label: "name";
                 placeholder: "optional";
-                accepted => { root.submit(); }
+                fill: DitherFill.solid;
+                color: Theme.text-muted;
+                enabled: !root.busy;
+                accepted(_) => { root.submit(); }
             }
 
             HorizontalLayout {
                 spacing: 14px;
 
-                branch := Field {
+                branch := DitherInput {
                     label: "branch";
                     placeholder: "optional";
-                    accepted => { root.submit(); }
+                    fill: DitherFill.solid;
+                    color: Theme.text-muted;
+                    enabled: !root.busy;
+                        accepted(_) => { root.submit(); }
                 }
 
-                dir := Field {
+                dir := DitherInput {
                     label: "dir";
                     placeholder: "optional";
-                    accepted => { root.submit(); }
+                    fill: DitherFill.solid;
+                    color: Theme.text-muted;
+                    enabled: !root.busy;
+                        accepted(_) => { root.submit(); }
                 }
             }
 
-            if root.tried && !root.busy && root.status != "": Text {
-                text: root.status;
-                font-size: 14px;
-                color: #e86f8a;
-                wrap: word-wrap;
+            if root.busy: DitherProgressBar {
+                label: root.progress != "" ? root.progress : "getting started…";
+                value: Math.clamp(root.progress-value, 0, 1) * 100;
+                color: Theme.marker(4);
             }
 
             HorizontalLayout {
                 alignment: end;
 
-                Button {
+                DitherButton {
                     width: 150px;
                     text: root.busy ? "installing…" : "install";
-                    enabled: root.ready;
+                    color: Theme.marker(4);
+                    loading: root.busy;
+                    enabled: root.ready || root.busy;
                     clicked => { root.submit(); }
                 }
-            }
-
-            if root.busy: track := Rectangle {
-                height: 8px;
-                border-radius: 4px;
-                background: Theme.text.with-alpha(0.12);
-                clip: true;
-
-                Rectangle {
-                    x: 0;
-                    width: track.width * Math.clamp(root.progress-value, 0, 1);
-                    border-radius: 4px;
-                    background: Theme.text;
-                    animate width { duration: 160ms; easing: ease-out; }
-                }
-            }
-
-            if root.busy: Text {
-                text: root.progress != "" ? root.progress : "getting started…";
-                font-size: 14px;
-                color: Theme.text-muted;
-                wrap: word-wrap;
             }
         }
     }
 
-    back-button := TouchArea {
-        x: 32px;
-        y: 28px;
+    DitherButton {
+        x: 24px;
+        y: 22px;
         width: 90px;
-        height: 36px;
-        mouse-cursor: pointer;
+        text: "← back";
+        size: DitherButtonSize.sm;
+        variant: DitherButtonVariant.outline;
+        color: Theme.text-muted;
         clicked => { root.back(); }
-
-        Text {
-            text: "← back";
-            font-family: Theme.font-hand;
-            font-size: 22px;
-            color: back-button.has-hover ? Theme.text : Theme.text-muted;
-        }
     }
 }
