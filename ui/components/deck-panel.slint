@@ -1,10 +1,10 @@
 import { Theme } from "../theme.slint";
-import { Button } from "button.slint";
 import { Panel } from "panel.slint";
 import { TapeInfo } from "../types.slint";
 import { HookList } from "hook-list.slint";
 import { PlayerBox } from "player-box.slint";
 import { SignalBox } from "signal.slint";
+import { DitherButton, DitherButtonSize, DitherButtonVariant, DitherPalette, DitherText } from "@dither/lib.slint";
 
 export component DeckPanel inherits Panel {
     in property <[TapeInfo]> tapes;
@@ -23,6 +23,7 @@ export component DeckPanel inherits Panel {
     callback eject();
     callback edit();
 
+    background: Theme.sheet;
     border-color: root.drop-hint ? Theme.text : Theme.text-muted.with-alpha(0.2);
     border-width: root.drop-hint ? 2px : 1px;
     animate border-color, border-width { duration: 140ms; easing: ease-out; }
@@ -55,28 +56,29 @@ export component DeckPanel inherits Panel {
             line-color: Theme.marker(root.active);
         }
 
-        Text {
-            text: root.name;
-            font-family: Theme.font-hand;
-            font-size: 30px;
-            font-weight: 700;
-            color: root.has-tape ? Theme.text : Theme.text-muted;
-            overflow: elide;
+        HorizontalLayout {
+            alignment: start;
+
+            DitherText {
+                text: root.name;
+                font-size: 30px;
+                ink: root.has-tape ? Theme.marker(root.active) : Theme.text-muted;
+                backdrop: Theme.sheet;
+                animated: false;
+            }
         }
 
         Text {
             text: root.source;
-            font-family: Theme.font-hand;
-            font-size: 17px;
+            font-size: 13px;
             color: Theme.text-muted;
             overflow: elide;
         }
 
         if root.status != "": Text {
             text: root.status;
-            font-family: Theme.font-hand;
-            font-size: 17px;
-            color: #e86f8a;
+            font-size: 13px;
+            color: DitherPalette.red;
             wrap: word-wrap;
         }
 
@@ -96,8 +98,7 @@ export component DeckPanel inherits Panel {
 
             Text {
                 text: "touches " + root.targets.length + " configs";
-                font-family: Theme.font-hand;
-                font-size: 18px;
+                font-size: 13px;
                 color: Theme.text-muted;
             }
         }
@@ -143,28 +144,29 @@ export component DeckPanel inherits Panel {
             alignment: center;
             spacing: 4px;
 
-            Text {
-                text: root.name;
-                font-family: Theme.font-hand;
-                font-size: 30px;
-                font-weight: 700;
-                color: root.has-tape ? Theme.text : Theme.text-muted;
-                overflow: elide;
+            HorizontalLayout {
+                alignment: start;
+
+                DitherText {
+                    text: root.name;
+                    font-size: 30px;
+                    ink: root.has-tape ? Theme.marker(root.active) : Theme.text-muted;
+                    backdrop: Theme.sheet;
+                    animated: false;
+                }
             }
 
             Text {
                 text: root.source;
-                font-family: Theme.font-hand;
-                font-size: 17px;
+                font-size: 13px;
                 color: Theme.text-muted;
                 overflow: elide;
             }
 
             if root.status != "": Text {
                 text: root.status;
-                font-family: Theme.font-hand;
-                font-size: 17px;
-                color: #e86f8a;
+                font-size: 13px;
+                color: DitherPalette.red;
                 wrap: word-wrap;
             }
 
@@ -178,19 +180,23 @@ export component DeckPanel inherits Panel {
                 spacing: 16px;
                 alignment: start;
 
-                if root.has-tape: Button {
+                if root.has-tape: DitherButton {
                     width: 120px;
-                    height: 36px;
-                    font-size: 19px;
                     text: root.busy ? "busy…" : "⏏  eject";
-                    enabled: !root.busy;
-                    clicked => { root.eject(); }
+                    size: DitherButtonSize.sm;
+                    variant: DitherButtonVariant.outline;
+                    color: Theme.marker(root.active);
+                    loading: root.busy;
+                    clicked => {
+                        if !root.busy {
+                            root.eject();
+                        }
+                    }
                 }
 
                 if root.has-tape: Text {
                     text: root.insert-hooks.length + " hooks on insert · touches " + root.targets.length + " configs";
-                    font-family: Theme.font-hand;
-                    font-size: 17px;
+                    font-size: 13px;
                     color: Theme.text-muted;
                     vertical-alignment: center;
                 }

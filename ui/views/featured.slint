@@ -2,7 +2,7 @@ import { Theme } from "../theme.slint";
 import { Cassette } from "../components/cassette.slint";
 import { FeaturedTape } from "../types.slint";
 import { View } from "../components/view.slint";
-import { DitherAurora, DitherBadge, DitherBadgeVariant, DitherButton, DitherButtonSize, DitherButtonVariant, DitherDivider, DitherEmptyState, DitherGradient, DitherIllustration, DitherPalette, DitherProgressBar, DitherText, DitherTextFill } from "@dither/lib.slint";
+import { DitherAurora, DitherBadge, DitherBadgeVariant, DitherButton, DitherButtonSize, DitherButtonVariant, DitherDivider, DitherEmptyState, DitherGradient, DitherIllustration, DitherPalette, DitherProgressBar, DitherText } from "@dither/lib.slint";
 
 component Case inherits TouchArea {
     in property <string> name;
@@ -170,8 +170,7 @@ export component FeaturedView inherits View {
                 DitherText {
                     text: tape.name;
                     font-size: 48px;
-                    fill: DitherTextFill.gradient;
-                    ink: Theme.text;
+                    ink: root.accent;
                     backdrop: Theme.background;
                     animated: false;
                 }

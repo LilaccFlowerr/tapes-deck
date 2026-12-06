@@ -1,5 +1,5 @@
 import { Theme } from "../theme.slint";
-import { Button } from "button.slint";
+import { DitherButton, DitherButtonVariant } from "@dither/lib.slint";
 import { Dialog } from "dialog.slint";
 
 export component SwapDialog inherits Dialog {
@@ -38,15 +38,18 @@ export component SwapDialog inherits Dialog {
         alignment: end;
         spacing: 16px;
 
-        Button {
+        DitherButton {
             width: 110px;
             text: "cancel";
+            variant: DitherButtonVariant.outline;
+            color: Theme.text-muted;
             clicked => { root.dismissed(); }
         }
 
-        Button {
+        DitherButton {
             width: 130px;
             text: "swap";
+            color: root.accent;
             clicked => { root.confirmed(); }
         }
     }

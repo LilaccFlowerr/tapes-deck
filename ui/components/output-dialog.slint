@@ -1,5 +1,5 @@
 import { Theme } from "../theme.slint";
-import { Button } from "button.slint";
+import { DitherButton, DitherButtonVariant } from "@dither/lib.slint";
 import { Dialog } from "dialog.slint";
 
 export component OutputDialog inherits Dialog {
@@ -33,9 +33,11 @@ export component OutputDialog inherits Dialog {
     HorizontalLayout {
         alignment: end;
 
-        Button {
+        DitherButton {
             width: 110px;
             text: "close";
+            variant: DitherButtonVariant.outline;
+            color: Theme.text-muted;
             clicked => { root.dismissed(); }
         }
     }

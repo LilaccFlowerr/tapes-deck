@@ -1,12 +1,12 @@
 import { Theme } from "../theme.slint";
 import { Cassette } from "../components/cassette.slint";
-import { Button } from "../components/button.slint";
 import { DeckPanel } from "../components/deck-panel.slint";
 import { OutputDialog } from "../components/output-dialog.slint";
 import { SwapDialog } from "../components/swap-dialog.slint";
 import { TapeGrid } from "../components/tape-grid.slint";
 import { TapeInfo } from "../types.slint";
 import { View } from "../components/view.slint";
+import { DitherAurora, DitherButton, DitherButtonVariant, DitherText } from "@dither/lib.slint";
 
 export component LibraryView inherits View {
     in property <[TapeInfo]> tapes;
@@ -161,6 +161,22 @@ export component LibraryView inherits View {
         triggered => { root.phase += 1.1; }
     }
 
+    Rectangle {
+        clip: true;
+
+        DitherAurora {
+            color: (root.has-tape ? Theme.marker(root.active) : Theme.text-muted).mix(Theme.background, 0.85);
+            background: Theme.background;
+            curtains: 3;
+            intensity: 0.8;
+            glow: 0.9;
+            shimmer: 0.1;
+            cell: 6px;
+            speed: 0.35;
+            animated: root.shown && !root.holding && !root.flying && !root.ejecting;
+        }
+    }
+
     if root.wide: HorizontalLayout {
         x: 0;
         y: root.header-height;
@@ -251,37 +267,42 @@ export component LibraryView inherits View {
         width: root.width;
         height: root.header-height;
 
-        Text {
+        DitherText {
             x: 32px;
             y: (parent.height - self.height) / 2;
             text: "tapes";
-            font-family: Theme.font-hand;
             font-size: 36px;
-            font-weight: 700;
-            color: Theme.text;
+            ink: Theme.marker(4);
+            backdrop: Theme.background;
+            animated: false;
         }
 
-        Button {
+        DitherButton {
             x: parent.width - self.width - 32px;
             y: (parent.height - self.height) / 2;
             width: 170px;
             text: "+ add tape";
+            color: Theme.marker(4);
             clicked => { root.add-tape(); }
         }
 
-        Button {
+        DitherButton {
             x: parent.width - 170px - 32px - self.width - 16px;
             y: (parent.height - self.height) / 2;
             width: 150px;
             text: "✦ featured";
+            variant: DitherButtonVariant.outline;
+            color: Theme.text;
             clicked => { root.show-featured(); }
         }
 
-        if root.output != "": Button {
+        if root.output != "": DitherButton {
             x: parent.width - 170px - 32px - 150px - 16px - self.width - 16px;
             y: (parent.height - self.height) / 2;
             width: 120px;
             text: "output";
+            variant: DitherButtonVariant.outline;
+            color: Theme.text-muted;
             clicked => { root.show-output = true; }
         }
     }
@@ -295,13 +316,11 @@ export component LibraryView inherits View {
         height: 256px;
         visible: root.dragging || root.holding || root.flying;
         transform-scale: self.size;
-        transform-rotation: root.dragging && !root.over-deck ? -5deg : 0deg;
         animate x, y {
             duration: root.dragging ? 0ms : root.holding ? 260ms : 420ms;
             easing: cubic-bezier(0.25, 0.9, 0.3, 1.1);
         }
         animate size { duration: root.dragging ? 150ms : root.holding ? 260ms : 420ms; easing: ease-out; }
-        animate transform-rotation { duration: 150ms; easing: ease-out; }
 
         if root.ghost >= 0 && root.ghost < root.tapes.length: Cassette {
             name: root.tapes[root.ghost].name;

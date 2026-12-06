@@ -1,5 +1,6 @@
 import { Cassette } from "cassette.slint";
-import { Button } from "button.slint";
+import { Theme } from "../theme.slint";
+import { DitherButton, DitherButtonSize, DitherButtonVariant } from "@dither/lib.slint";
 
 export component Player inherits Rectangle {
     in property <bool> loaded;
@@ -40,13 +41,20 @@ export component Player inherits Rectangle {
         playing: root.loaded && root.playing;
     }
 
-    if root.show-eject: Button {
+    if root.show-eject: DitherButton {
         x: 344px;
         y: 30px;
         width: 132px;
-        height: 44px;
         text: root.busy ? "busy…" : "⏏  eject";
-        enabled: root.loaded && !root.busy;
-        clicked => { root.eject(); }
+        size: DitherButtonSize.lg;
+        variant: DitherButtonVariant.outline;
+        color: root.loaded ? root.marker : Theme.text-muted;
+        enabled: root.loaded;
+        loading: root.busy;
+        clicked => {
+            if !root.busy {
+                root.eject();
+            }
+        }
     }
 }
