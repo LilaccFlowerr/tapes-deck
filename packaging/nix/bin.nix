@@ -18,7 +18,7 @@
   util-linux,
   tapes,
 }: let
-  version = "0.5.0-beta";
+  version = "0.6.0-beta";
 
   runtimeLibs = [
     fontconfig
