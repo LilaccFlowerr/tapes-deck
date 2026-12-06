@@ -48,9 +48,8 @@ component Case inherits TouchArea {
             height: 48px;
             transform-rotation: -90deg;
             text: root.name;
-            font-family: Theme.font-hand;
-            font-size: 24px;
-            font-weight: 700;
+            font-size: 15px;
+            font-weight: 600;
             color: Theme.text;
             horizontal-alignment: center;
             vertical-alignment: center;
@@ -61,8 +60,7 @@ component Case inherits TouchArea {
             y: parent.height - self.height - 8px;
             width: parent.width;
             text: root.number < 10 ? "0" + root.number : root.number;
-            font-family: Theme.font-hand;
-            font-size: 14px;
+            font-size: 11px;
             color: Theme.text-muted;
             horizontal-alignment: center;
         }
@@ -272,6 +270,7 @@ export component FeaturedView inherits View {
         x: 40px;
         y: root.shelf-y + root.shelf-height - 20px;
         width: root.width - 80px;
+        height: 2px;
         thickness: 2;
         color: Theme.text;
         strength: 0.9;
@@ -282,6 +281,7 @@ export component FeaturedView inherits View {
         x: 44px;
         y: root.shelf-y + root.shelf-height - 12px;
         width: root.width - 88px;
+        height: 1px;
         thickness: 1;
         color: Theme.text;
         strength: 0.6;

@@ -22,7 +22,9 @@ export component SignalBox inherits Rectangle {
     }
 
     if !root.playing: DitherDivider {
-        y: (parent.height - self.height) / 2;
+        y: (parent.height - 2px) / 2;
+        width: parent.width;
+        height: 2px;
         color: Theme.text-muted;
         strength: 0.5;
     }

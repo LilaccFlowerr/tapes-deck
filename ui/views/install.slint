@@ -1,6 +1,6 @@
 import { Theme } from "../theme.slint";
 import { View } from "../components/view.slint";
-import { DitherButton, DitherButtonSize, DitherButtonVariant, DitherDivider, DitherFill, DitherInput, DitherLogo, DitherLogoEffect, DitherAurora, DitherProgressBar } from "@dither/lib.slint";
+import { DitherButton, DitherButtonSize, DitherButtonVariant, DitherDivider, DitherFill, DitherInput, DitherLogo, DitherLogoEffect, DitherAurora, DitherProgressBar, DitherText } from "@dither/lib.slint";
 
 export component InstallView inherits View {
     in property <bool> busy;
@@ -87,12 +87,16 @@ export component InstallView inherits View {
             height: self.preferred-height;
             spacing: 18px;
 
-            Text {
-                text: "add a tape";
-                font-family: Theme.font-hand;
-                font-size: 52px;
-                font-weight: 700;
-                color: Theme.text;
+            HorizontalLayout {
+                alignment: start;
+
+                DitherText {
+                    text: "add a tape";
+                    font-size: 48px;
+                    ink: Theme.marker(4);
+                    backdrop: Theme.background;
+                    animated: false;
+                }
             }
 
             DitherDivider {

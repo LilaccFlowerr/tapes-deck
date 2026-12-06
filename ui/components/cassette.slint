@@ -1,7 +1,7 @@
 import { Theme } from "../theme.slint";
 import { InkPath } from "ink-path.slint";
 import { Sketch } from "sketch-paths.slint";
-import { DitherGradient } from "@dither/lib.slint";
+import { DitherGradient, DitherText } from "@dither/lib.slint";
 
 component CassetteLine inherits InkPath {
     width: 400px;
@@ -53,7 +53,7 @@ component BodyLight inherits Rectangle {
     clip: true;
 
     DitherGradient {
-        angle: 135deg;
+        angle: 0deg;
         from: 0.24;
         to: -0.15;
         cell: 3px;
@@ -124,25 +124,31 @@ component TapeTitle inherits Rectangle {
     width: 292px;
     height: 70px;
 
-    Text {
+    Rectangle {
         x: 0;
         y: 0;
         width: 270px;
-        text: root.name;
-        font-family: Theme.font-hand;
-        font-size: 40px;
-        font-weight: 700;
-        color: Theme.text;
-        overflow: elide;
+        height: 44px;
+        clip: true;
+
+        DitherText {
+            x: 0;
+            y: 0;
+            text: root.name;
+            font-size: 30px;
+            ink: Theme.text;
+            backdrop: Theme.sheet;
+            to: 0.8;
+            animated: false;
+        }
     }
 
     Text {
         x: 2px;
-        y: 46px;
+        y: 48px;
         width: 290px;
         text: root.subtitle;
-        font-family: Theme.font-hand;
-        font-size: 17px;
+        font-size: 16px;
         color: Theme.text-muted;
         overflow: elide;
     }
@@ -184,8 +190,7 @@ component SideBadge inherits Rectangle {
 
     Text {
         text: root.side;
-        font-family: Theme.font-hand;
-        font-size: 28px;
+        font-size: 18px;
         font-weight: 700;
         color: Theme.text;
     }
