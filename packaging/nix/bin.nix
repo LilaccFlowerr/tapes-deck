@@ -18,6 +18,7 @@
   util-linux,
   tapes,
 }: let
+  # Updated automatically by .github/workflows/release.yml after each release.
   version = "0.6.0-beta";
 
   runtimeLibs = [
@@ -39,7 +40,7 @@ in
 
     src = fetchurl {
       url = "https://github.com/LilaccFlowerr/tapes-deck/releases/download/v${version}/tapes-deck-x86_64-unknown-linux-gnu";
-      hash = "sha256-cIP5uuubgo9E0EttRsEurkUnhAo/AAWi2+8akr0W7Uk=";
+      hash = "sha256-AHcfkfmqUMtnAvt/yY3aBEyNjLxfmdKyIJ6W+TqeYAE=";
     };
 
     nativeBuildInputs = [

@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
 
     steps:
     - uses: actions/checkout@v4
@@ -52,3 +53,39 @@ jobs:
         gh release create ${{ github.ref_name }} "$RAW_BIN" "${ARCHIVE_NAME}.tgz" tapes-deck-x86_64.AppImage \
           --title "Release ${{ github.ref_name }}" \
           --generate-notes
+
+    - name: Update Nix prebuilt binary hash
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        RAW_BIN="tapes-deck-x86_64-unknown-linux-gnu"
+        VERSION="${GITHUB_REF_NAME#v}"
+        SRI_HASH="sha256-$(openssl dgst -sha256 -binary "$RAW_BIN" | base64)"
+        BRANCH="chore/nix-bin-${GITHUB_REF_NAME}"
+        AUTH_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+        git fetch "$AUTH_URL" main --depth=1
+        git checkout -B "$BRANCH" FETCH_HEAD
+
+        sed -i -E "s|^([[:space:]]*version = \")[^\"]+(\";)|\1${VERSION}\2|" packaging/nix/bin.nix
+        sed -i -E "s|^([[:space:]]*hash = \")[^\"]+(\";)|\1${SRI_HASH}\2|" packaging/nix/bin.nix
+
+        if git diff --quiet packaging/nix/bin.nix; then
+          echo "packaging/nix/bin.nix is already up to date."
+          exit 0
+        fi
+
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add packaging/nix/bin.nix
+        git commit -m "chore(nix): update bin.nix for ${GITHUB_REF_NAME}"
+        git push --force "$AUTH_URL" "$BRANCH"
+
+        if ! gh pr view "$BRANCH" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --base main \
+            --head "$BRANCH" \
+            --title "chore(nix): update bin.nix for ${GITHUB_REF_NAME}" \
+            --body "$(printf 'Automated post-release update for `%s`.\n\n- Version: `%s`\n- SRI hash: `%s`\n' "$GITHUB_REF_NAME" "$VERSION" "$SRI_HASH")"
+        fi
