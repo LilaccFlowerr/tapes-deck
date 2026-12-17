@@ -97,11 +97,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796914703,
-        "narHash": "sha256-C97HBFOWrX96p2AHoPeQGauuOhRgfLoFOqu30sisGnA=",
+        "lastModified": 1797437360,
+        "narHash": "sha256-QZZlGhFrbQRRjm0V/IiP4vJkseqBAcmAO0e27oejQkI=",
         "owner": "futurekismo-oss",
         "repo": "tapes",
-        "rev": "b7d02d4edb3df9d116ff964854bd41c434b82695",
+        "rev": "3aef15a1570025b20fb744838fd45e9a86c5bfeb",
         "type": "github"
       },
       "original": {
