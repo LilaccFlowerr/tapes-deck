@@ -16,76 +16,59 @@ jobs:
       pull-requests: write
 
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Install build dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y pkg-config libfontconfig1-dev
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libfontconfig1-dev
 
-    - name: Build (release mode)
-      run: cargo build --release --verbose
+      - name: Build release binary
+        run: cargo build --release --verbose
 
-    - name: Package and release
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        RAW_BIN="tapes-deck-x86_64-unknown-linux-gnu"
-        ARCHIVE_NAME="${RAW_BIN}-${{ github.ref_name }}"
+      - name: Package and release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RAW_BIN="tapes-deck-x86_64-unknown-linux-gnu"
+          ARCHIVE_NAME="${RAW_BIN}-${{ github.ref_name }}"
 
-        cp target/release/tapes-deck "$RAW_BIN"
+          cp target/release/tapes-deck "$RAW_BIN"
 
-        mkdir -p "$ARCHIVE_NAME"
-        cp target/release/tapes-deck "$ARCHIVE_NAME/"
-        tar -czf "${ARCHIVE_NAME}.tgz" "$ARCHIVE_NAME"
+          mkdir -p "$ARCHIVE_NAME"
+          cp target/release/tapes-deck "$ARCHIVE_NAME/"
+          tar -czf "${ARCHIVE_NAME}.tgz" "$ARCHIVE_NAME"
 
-        # AppImage: a single file that runs without installing
-        mkdir -p AppDir/usr/bin
-        cp target/release/tapes-deck AppDir/usr/bin/
-        cp packaging/tapes-deck.desktop AppDir/
-        cp assets/icon.svg AppDir/tapes-deck.svg
-        ln -s usr/bin/tapes-deck AppDir/AppRun
-        curl -fsSL -o appimagetool \
-          https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-        chmod +x appimagetool
-        ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir tapes-deck-x86_64.AppImage
+          mkdir -p AppDir/usr/bin
+          cp target/release/tapes-deck AppDir/usr/bin/
+          cp packaging/tapes-deck.desktop AppDir/
+          cp assets/icon.svg AppDir/tapes-deck.svg
+          ln -s usr/bin/tapes-deck AppDir/AppRun
+          curl -fsSL -o appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir tapes-deck-x86_64.AppImage
 
-        gh release create ${{ github.ref_name }} "$RAW_BIN" "${ARCHIVE_NAME}.tgz" tapes-deck-x86_64.AppImage \
-          --title "Release ${{ github.ref_name }}" \
-          --generate-notes
+          gh release create "${{ github.ref_name }}" \
+            "$RAW_BIN" \
+            "${ARCHIVE_NAME}.tgz" \
+            tapes-deck-x86_64.AppImage \
+            --title "Release ${{ github.ref_name }}" \
+            --generate-notes
 
-    - name: Update Nix prebuilt binary hash
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        RAW_BIN="tapes-deck-x86_64-unknown-linux-gnu"
-        VERSION="${GITHUB_REF_NAME#v}"
-        SRI_HASH="sha256-$(openssl dgst -sha256 -binary "$RAW_BIN" | base64)"
-        BRANCH="chore/nix-bin-${GITHUB_REF_NAME}"
-        AUTH_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+  push-cachix:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-        git fetch "$AUTH_URL" main --depth=1
-        git checkout -B "$BRANCH" FETCH_HEAD
+      - uses: cachix/install-nix-action@v32
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
-        sed -i -E "s|^([[:space:]]*version = \")[^\"]+(\";)|\1${VERSION}\2|" packaging/nix/bin.nix
-        sed -i -E "s|^([[:space:]]*hash = \")[^\"]+(\";)|\1${SRI_HASH}\2|" packaging/nix/bin.nix
+      - uses: cachix/cachix-action@v17
+        with:
+          name: tapes
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-        if git diff --quiet packaging/nix/bin.nix; then
-          echo "packaging/nix/bin.nix is already up to date."
-          exit 0
-        fi
-
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git add packaging/nix/bin.nix
-        git commit -m "chore(nix): update bin.nix for ${GITHUB_REF_NAME}"
-        git push --force "$AUTH_URL" "$BRANCH"
-
-        if ! gh pr view "$BRANCH" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-          gh pr create \
-            --repo "$GITHUB_REPOSITORY" \
-            --base main \
-            --head "$BRANCH" \
-            --title "chore(nix): update bin.nix for ${GITHUB_REF_NAME}" \
-            --body "$(printf 'Automated post-release update for `%s`.\n\n- Version: `%s`\n- SRI hash: `%s`\n' "$GITHUB_REF_NAME" "$VERSION" "$SRI_HASH")"
-        fi
+      - run: nix build .#default
