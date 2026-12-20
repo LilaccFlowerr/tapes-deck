@@ -3,7 +3,7 @@
 
   nixConfig = {
     extra-substituters = [ "https://tapes.cachix.org" ];
-    extra-trusted-public-keys = [ "tapes.cachix.org-1:REPLACE_WITH_PUBLIC_KEY" ];
+    extra-trusted-public-keys = [ "tapes.cachix.org-1:7kG+f53cmbxxASjiOPF9il5CQbNOVtgm676ld0lwP7U=" ];
   };
 
   inputs = {
