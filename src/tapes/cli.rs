@@ -82,7 +82,12 @@ fn run_command(
 
     let result = std::fs::File::create(&path).and_then(|file| {
         let mut command = Command::new(program);
-        command.args(args).stdin(Stdio::null()).stdout(file.try_clone()?).stderr(file);
+
+        // the tapes cli now outputs colors as of version 0.1.12
+        // these colors interfare with the command parsing and makes tapes-deck unable to communicate properly via the cli
+        // setting the env to NO_COLOR mitigates this issue
+        command.env("NO_COLOR", "1").args(args).stdin(Stdio::null()).stdout(file.try_clone()?).stderr(file);
+
         if let Some(dir) = path_first {
             let path = std::env::var_os("PATH").unwrap_or_default();
             let paths = std::iter::once(dir.to_path_buf()).chain(std::env::split_paths(&path));
