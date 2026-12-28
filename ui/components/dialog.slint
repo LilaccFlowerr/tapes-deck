@@ -1,5 +1,5 @@
 import { Theme } from "../theme.slint";
-import { DitherCard, DitherGradient } from "@dither/lib.slint";
+import { DitherCard, DitherGradient, DitherGlow, DitherFill } from "@dither/lib.slint";
 
 export component Dialog inherits Rectangle {
     in property <bool> open;
@@ -41,6 +41,8 @@ export component Dialog inherits Rectangle {
             inset: 28px;
             spacing: 12px;
             animated: false;
+            glow: DitherGlow.top-right;
+            fill: DitherFill.hatched;
 
             @children
         }
