@@ -3,7 +3,7 @@ use std::process::Command;
 use std::{env, fs};
 
 const TAPES_CRATE: &str = "tapes-dotfiles";
-const TAPES_VERSION: &str = "0.1.12-beta.2";
+const TAPES_VERSION: &str = "0.1.12-beta.3";
 
 fn main() {
     let config =
