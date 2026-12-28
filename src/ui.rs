@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel, Weak};
 
-use crate::{tapes, AppWindow, FeaturedTape, TapeInfo};
+use crate::{AppWindow, FeaturedTape, TapeInfo, tapes};
 
 pub fn setup(ui: &AppWindow) {
     if let Err(e) = tapes::ensure() {
@@ -31,25 +31,33 @@ pub fn setup(ui: &AppWindow) {
 
     let weak = ui.as_weak();
     ui.on_install(move |source, name, branch, dir| {
-        start_install(&weak, move |progress| tapes::install(&source, Some(&name), Some(&branch), Some(&dir), progress));
+        start_install(&weak, move |progress| {
+            tapes::install(&source, Some(&name), Some(&branch), Some(&dir), progress)
+        });
     });
 
     let weak = ui.as_weak();
     ui.on_install_featured(move |name| {
-        start_install(&weak, move |progress| tapes::install_featured(&name, progress));
+        start_install(&weak, move |progress| {
+            tapes::install_featured(&name, progress)
+        });
     });
 
     setup_editor(ui);
 
     let weak = ui.as_weak();
     ui.on_eject(move || {
-        run_in_background(&weak, EJECT_ANIMATION, || tapes::eject(tapes::Options::default()));
+        run_in_background(&weak, EJECT_ANIMATION, || {
+            tapes::eject(tapes::Options::default())
+        });
     });
 
     let weak = ui.as_weak();
     ui.on_insert(move |index| {
         let Some(ui) = weak.upgrade() else { return };
-        let Some(tape) = ui.get_tapes().row_data(index as usize) else { return };
+        let Some(tape) = ui.get_tapes().row_data(index as usize) else {
+            return;
+        };
         let name = tape.name.to_string();
         run_in_background(&weak, INSERT_ANIMATION, move || {
             tapes::insert(&name, tapes::Options::default())
@@ -72,7 +80,11 @@ fn start_install(
                 }
             });
         });
-        if let Some(tape) = output.ok.then(|| tapes::installed_tape(&output.text)).flatten() {
+        if let Some(tape) = output
+            .ok
+            .then(|| tapes::installed_tape(&output.text))
+            .flatten()
+        {
             let _ = progress.upgrade_in_event_loop(move |ui| {
                 ui.set_adding(false);
                 ui.set_featuring(false);
@@ -146,7 +158,10 @@ fn apply(ui: &AppWindow, loaded: Loaded) {
     let infos: Vec<TapeInfo> = loaded
         .tapes
         .into_iter()
-        .map(|(name, source)| TapeInfo { name: name.into(), source: source.into() })
+        .map(|(name, source)| TapeInfo {
+            name: name.into(),
+            source: source.into(),
+        })
         .collect();
 
     sync_tapes(ui, infos);
@@ -161,7 +176,9 @@ fn mark_installed(ui: &AppWindow) {
     let tapes = ui.get_tapes();
     let featured = ui.get_featured();
     for i in 0..featured.row_count() {
-        let Some(mut tape) = featured.row_data(i) else { continue };
+        let Some(mut tape) = featured.row_data(i) else {
+            continue;
+        };
         let installed = tapes.iter().any(|info| info.name == tape.name);
         if tape.installed != installed {
             tape.installed = installed;
@@ -220,7 +237,11 @@ fn open_editor(ui: &AppWindow, tape: &str) {
 }
 
 fn hook_list(ui: &AppWindow, kind: i32) -> ModelRc<SharedString> {
-    if kind == 0 { ui.get_edit_insert() } else { ui.get_edit_eject() }
+    if kind == 0 {
+        ui.get_edit_insert()
+    } else {
+        ui.get_edit_eject()
+    }
 }
 
 fn set_hook_list(ui: &AppWindow, kind: i32, rows: Vec<String>) {
@@ -239,8 +260,12 @@ fn setup_editor(ui: &AppWindow) {
     let weak = ui.as_weak();
     ui.on_open_editor(move |index| {
         let Some(ui) = weak.upgrade() else { return };
-        let Ok(index) = usize::try_from(index) else { return };
-        let Some(tape) = ui.get_tapes().row_data(index) else { return };
+        let Ok(index) = usize::try_from(index) else {
+            return;
+        };
+        let Some(tape) = ui.get_tapes().row_data(index) else {
+            return;
+        };
         open_editor(&ui, tape.name.as_str());
     });
 

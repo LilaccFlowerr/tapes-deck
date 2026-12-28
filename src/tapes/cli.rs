@@ -1,5 +1,5 @@
-use std::os::unix::fs::PermissionsExt;
 use std::ffi::OsString;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -26,7 +26,9 @@ fn bin() -> PathBuf {
 
 fn find_in_path(name: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
-    std::env::split_paths(&path).map(|dir| dir.join(name)).find(|candidate| candidate.is_file())
+    std::env::split_paths(&path)
+        .map(|dir| dir.join(name))
+        .find(|candidate| candidate.is_file())
 }
 
 pub fn run<I, S>(args: I) -> Output
@@ -63,10 +65,18 @@ fn sudo_shim() -> std::io::Result<PathBuf> {
 }
 
 fn in_terminal(program: PathBuf, args: Vec<OsString>) -> (PathBuf, Vec<OsString>) {
-    let Some(script) = find_in_path("script") else { return (program, args) };
+    let Some(script) = find_in_path("script") else {
+        return (program, args);
+    };
     let quote = |s: &std::ffi::OsStr| format!("'{}'", s.to_string_lossy().replace('\'', "'\\''"));
-    let command: Vec<String> = std::iter::once(program.into_os_string()).chain(args).map(|a| quote(&a)).collect();
-    (script, vec!["-qefc".into(), command.join(" ").into(), "/dev/null".into()])
+    let command: Vec<String> = std::iter::once(program.into_os_string())
+        .chain(args)
+        .map(|a| quote(&a))
+        .collect();
+    (
+        script,
+        vec!["-qefc".into(), command.join(" ").into(), "/dev/null".into()],
+    )
 }
 
 fn run_command(
@@ -78,11 +88,25 @@ fn run_command(
     static COUNTER: AtomicUsize = AtomicUsize::new(0);
     let id = COUNTER.fetch_add(1, Ordering::Relaxed);
     let path = std::env::temp_dir().join(format!("tapes-deck-{}-{id}.out", std::process::id()));
-    let read = || std::fs::read(&path).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+    let read = || {
+        std::fs::read(&path)
+            .map(|b| String::from_utf8_lossy(&b).into_owned())
+            .unwrap_or_default()
+    };
 
     let result = std::fs::File::create(&path).and_then(|file| {
         let mut command = Command::new(program);
-        command.args(args).stdin(Stdio::null()).stdout(file.try_clone()?).stderr(file);
+
+        // the tapes cli now outputs colors as of version 0.1.12
+        // these colors interfare with the command parsing and makes tapes-deck unable to communicate properly via the cli
+        // setting the env to NO_COLOR mitigates this issue
+        command
+            .env("NO_COLOR", "1")
+            .args(args)
+            .stdin(Stdio::null())
+            .stdout(file.try_clone()?)
+            .stderr(file);
+
         if let Some(dir) = path_first {
             let path = std::env::var_os("PATH").unwrap_or_default();
             let paths = std::iter::once(dir.to_path_buf()).chain(std::env::split_paths(&path));
@@ -106,15 +130,26 @@ fn run_command(
     let text = parse::clean_output(&read());
     let _ = std::fs::remove_file(&path);
     match result {
-        Ok(status) => Output { ok: status.success(), text },
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Output { ok: false, text: NOT_FOUND.into() },
-        Err(e) => Output { ok: false, text: format!("couldn't start tapes: {e}") },
+        Ok(status) => Output {
+            ok: status.success(),
+            text,
+        },
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Output {
+            ok: false,
+            text: NOT_FOUND.into(),
+        },
+        Err(e) => Output {
+            ok: false,
+            text: format!("couldn't start tapes: {e}"),
+        },
     }
 }
 
 fn read_tail(path: &std::path::Path) -> String {
     use std::io::{Read, Seek, SeekFrom};
-    let Ok(mut file) = std::fs::File::open(path) else { return String::new() };
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return String::new();
+    };
     let len = file.metadata().map_or(0, |m| m.len());
     let _ = file.seek(SeekFrom::Start(len.saturating_sub(4096)));
     let mut bytes = Vec::new();

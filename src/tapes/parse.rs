@@ -1,4 +1,5 @@
 use super::types::{Details, Tape};
+use std::path::PathBuf;
 
 pub fn strip_ansi(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -44,16 +45,31 @@ pub fn parse_fraction(line: &str) -> Option<f32> {
 pub fn clean_output(text: &str) -> String {
     strip_ansi(text)
         .lines()
-        .map(|line| line.trim_end_matches('\r').rsplit('\r').next().unwrap_or("").to_string())
+        .map(|line| {
+            line.trim_end_matches('\r')
+                .rsplit('\r')
+                .next()
+                .unwrap_or("")
+                .to_string()
+        })
         .collect::<Vec<_>>()
         .join("\n")
 }
 
 pub fn parse_list(text: &str) -> Vec<Tape> {
+    let base = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("~/.tapes"))
+        .join(".tapes");
+
     text.lines()
-        .filter_map(|line| line.trim().strip_prefix("- "))
-        .filter_map(|line| line.split_once(": "))
-        .map(|(name, path)| Tape { name: name.trim().into(), path: path.trim().into() })
+        .filter_map(|line| line.trim().strip_prefix('•'))
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .map(|name| Tape {
+            name: name.into(),
+            path: base.join(name),
+        })
         .collect()
 }
 
@@ -63,7 +79,11 @@ pub fn installed_tape(text: &str) -> Option<String> {
 }
 
 pub fn error(text: &str) -> String {
-    let lines: Vec<&str> = text.lines().map(str::trim).filter(|line| !line.is_empty()).collect();
+    let lines: Vec<&str> = text
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .collect();
     match lines.iter().rposition(|line| line.starts_with("Error:")) {
         Some(at) => lines[at..].join("\n"),
         None => lines.last().unwrap_or(&"").to_string(),
@@ -88,7 +108,7 @@ pub fn parse_details(text: &str) -> Details {
             section = Section::Eject;
         } else if line == "Targets" {
             section = Section::Targets;
-        } else if let Some(item) = line.strip_prefix("- ") {
+        } else if let Some(item) = line.strip_prefix("• ") {
             match section {
                 Section::Insert => details.insert_hooks.push(item.into()),
                 Section::Eject => details.eject_hooks.push(item.into()),
@@ -102,13 +122,17 @@ pub fn parse_details(text: &str) -> Details {
 
 pub fn parse_active(text: &str, tapes: &[Tape]) -> Option<usize> {
     let lower = text.to_lowercase();
-    if lower.contains("no tapes is currently inserted") || lower.contains("no tape is currently inserted") {
+    if lower.contains("no tapes is currently inserted")
+        || lower.contains("no tape is currently inserted")
+    {
         return None;
     }
     let words: Vec<&str> = text
         .split(|c: char| !(c.is_alphanumeric() || matches!(c, '-' | '_' | '.')))
         .collect();
-    tapes.iter().position(|tape| words.contains(&tape.name.as_str()))
+    tapes
+        .iter()
+        .position(|tape| words.contains(&tape.name.as_str()))
 }
 
 #[cfg(test)]
@@ -118,14 +142,26 @@ mod tests {
     #[test]
     fn reads_the_line_git_is_redrawing() {
         let live = "Cloning into 'x'...\r\nReceiving objects:  44% (312/707)\rReceiving objects:  45% (319/707), 42 MiB | 4 MiB/s";
-        assert_eq!(current_line(live), "Receiving objects:  45% (319/707), 42 MiB | 4 MiB/s");
-        assert_eq!(current_line("remote: Counting objects: 3% (1/30)\r"), "Counting objects: 3% (1/30)");
+        assert_eq!(
+            current_line(live),
+            "Receiving objects:  45% (319/707), 42 MiB | 4 MiB/s"
+        );
+        assert_eq!(
+            current_line("remote: Counting objects: 3% (1/30)\r"),
+            "Counting objects: 3% (1/30)"
+        );
     }
 
     #[test]
     fn colour_codes_do_not_reach_the_screen() {
-        assert_eq!(strip_ansi("\u{1b}[1m\u{1b}[92m   Compiling\u{1b}[0m futures v0.3.32"), "   Compiling futures v0.3.32");
-        assert_eq!(current_line("\u{1b}[1m\u{1b}[92m   Compiling\u{1b}[0m futures v0.3.32\r\n"), "Compiling futures v0.3.32");
+        assert_eq!(
+            strip_ansi("\u{1b}[1m\u{1b}[92m   Compiling\u{1b}[0m futures v0.3.32"),
+            "   Compiling futures v0.3.32"
+        );
+        assert_eq!(
+            current_line("\u{1b}[1m\u{1b}[92m   Compiling\u{1b}[0m futures v0.3.32\r\n"),
+            "Compiling futures v0.3.32"
+        );
         assert_eq!(strip_ansi("plain text"), "plain text");
         assert_eq!(clean_output("\u{1b}[31mred\u{1b}[0m"), "red");
     }
@@ -133,8 +169,14 @@ mod tests {
     #[test]
     fn maps_phases_onto_one_bar() {
         assert_eq!(parse_fraction("Receiving objects:   0% (1/707)"), Some(0.0));
-        assert_eq!(parse_fraction("Receiving objects: 50% (354/707), 4 MiB | 1 MiB/s"), Some(0.4));
-        assert_eq!(parse_fraction("Resolving deltas: 100% (429/429), done."), Some(0.95));
+        assert_eq!(
+            parse_fraction("Receiving objects: 50% (354/707), 4 MiB | 1 MiB/s"),
+            Some(0.4)
+        );
+        assert_eq!(
+            parse_fraction("Resolving deltas: 100% (429/429), done."),
+            Some(0.95)
+        );
         assert!((parse_fraction("Updating files:  50% (5/10)").unwrap() - 0.975).abs() < 1e-4);
         assert_eq!(parse_fraction("Cloning into 'x'..."), None);
         assert_eq!(parse_fraction("Counting objects: 50% (1/2)"), None);
@@ -143,14 +185,27 @@ mod tests {
     #[test]
     fn cleans_redrawn_output() {
         let raw = "Cloning into 'x'...\r\nReceiving objects:  1% (1/9)\rReceiving objects: 100% (9/9), done.\r\nDone\r\n";
-        assert_eq!(clean_output(raw), "Cloning into 'x'...\nReceiving objects: 100% (9/9), done.\nDone");
+        assert_eq!(
+            clean_output(raw),
+            "Cloning into 'x'...\nReceiving objects: 100% (9/9), done.\nDone"
+        );
     }
 
     #[test]
     fn takes_what_tapes_says() {
         let text = "Copying tape 'end-4'\nError: Tape 'end-4' already exists at /home/me/.tapes/end-4.\nUse --force to overwrite.\n";
-        assert_eq!(error(text), "Error: Tape 'end-4' already exists at /home/me/.tapes/end-4.\nUse --force to overwrite.");
-        assert_eq!(error("cloning\nfatal: repository not found\n"), "fatal: repository not found");
-        assert_eq!(installed_tape("Successfully installed tape 'end-4' to /home/me/.tapes/end-4").as_deref(), Some("end-4"));
+        assert_eq!(
+            error(text),
+            "Error: Tape 'end-4' already exists at /home/me/.tapes/end-4.\nUse --force to overwrite."
+        );
+        assert_eq!(
+            error("cloning\nfatal: repository not found\n"),
+            "fatal: repository not found"
+        );
+        assert_eq!(
+            installed_tape("Successfully installed tape 'end-4' to /home/me/.tapes/end-4")
+                .as_deref(),
+            Some("end-4")
+        );
     }
 }
