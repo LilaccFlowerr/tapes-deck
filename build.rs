@@ -6,7 +6,8 @@ const TAPES_CRATE: &str = "tapes-dotfiles";
 const TAPES_VERSION: &str = "0.1.10-beta";
 
 fn main() {
-    let config = slint_build::CompilerConfiguration::new().with_library_paths(dither_slint::library_paths());
+    let config =
+        slint_build::CompilerConfiguration::new().with_library_paths(dither_slint::library_paths());
     slint_build::compile_with_config("ui/app.slint", config).unwrap();
     bundle_tapes();
 }
@@ -26,7 +27,13 @@ fn bundle_tapes() {
     let built = root.join("bin/tapes");
     if !built.is_file() {
         let status = Command::new(env::var_os("CARGO").unwrap_or_else(|| "cargo".into()))
-            .args(["install", TAPES_CRATE, "--locked", "--version", &format!("={TAPES_VERSION}")])
+            .args([
+                "install",
+                TAPES_CRATE,
+                "--locked",
+                "--version",
+                &format!("={TAPES_VERSION}"),
+            ])
             .arg("--root")
             .arg(&root)
             .env("CARGO_TARGET_DIR", out.join("tapes-target"))

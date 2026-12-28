@@ -194,7 +194,10 @@ mod tests {
     #[test]
     fn takes_what_tapes_says() {
         let text = "Copying tape 'end-4'\nError: Tape 'end-4' already exists at /home/me/.tapes/end-4.\nUse --force to overwrite.\n";
-        assert_eq!(error(text), "Error: Tape 'end-4' already exists at /home/me/.tapes/end-4.\nUse --force to overwrite.");
+        assert_eq!(
+            error(text),
+            "Error: Tape 'end-4' already exists at /home/me/.tapes/end-4.\nUse --force to overwrite."
+        );
         assert_eq!(
             error("cloning\nfatal: repository not found\n"),
             "fatal: repository not found"

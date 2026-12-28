@@ -5,7 +5,7 @@ mod parse;
 mod types;
 
 pub use cli::ensure;
-pub use config::{load as load_config, save as save_config, Config};
+pub use config::{Config, load as load_config, save as save_config};
 pub use explain::describe as describe_hook;
 pub use types::{Details, Options, Output, Tape};
 
@@ -36,12 +36,23 @@ pub fn active(tapes: &[Tape]) -> Option<usize> {
 }
 
 pub fn insert(name: &str, options: Options) -> Output {
-    run(with_options(vec!["insert".into(), name.into(), "--yes".into()], options))
+    run(with_options(
+        vec!["insert".into(), name.into(), "--yes".into()],
+        options,
+    ))
 }
 
 #[allow(dead_code)]
 pub fn insert_path(path: &str, options: Options) -> Output {
-    run(with_options(vec!["insert".into(), "--path".into(), path.into(), "--yes".into()], options))
+    run(with_options(
+        vec![
+            "insert".into(),
+            "--path".into(),
+            path.into(),
+            "--yes".into(),
+        ],
+        options,
+    ))
 }
 
 pub fn eject(options: Options) -> Output {
@@ -55,13 +66,22 @@ pub fn install(
     dir: Option<&str>,
     progress: impl FnMut(&str, Option<f32>),
 ) -> Output {
-    run_install(install_args(source, name.unwrap_or(""), branch.unwrap_or(""), dir.unwrap_or("")), progress)
+    run_install(
+        install_args(
+            source,
+            name.unwrap_or(""),
+            branch.unwrap_or(""),
+            dir.unwrap_or(""),
+        ),
+        progress,
+    )
 }
 
 const FEATURED_REPO: &str = "https://github.com/futurekismo-oss/featured-tapes";
 
 pub fn featured() -> Vec<(String, Config)> {
-    let Some(dir) = std::env::home_dir().map(|home| home.join(".cache/tapes-deck/featured-tapes")) else {
+    let Some(dir) = std::env::home_dir().map(|home| home.join(".cache/tapes-deck/featured-tapes"))
+    else {
         return Vec::new();
     };
     let _ = std::fs::remove_dir_all(&dir);
@@ -81,7 +101,10 @@ pub fn featured() -> Vec<(String, Config)> {
         .flatten()
         .filter_map(|entry| {
             let text = std::fs::read_to_string(entry.path().join("tape.toml")).ok()?;
-            Some((entry.file_name().into_string().ok()?, config::parse(&text).unwrap_or_default()))
+            Some((
+                entry.file_name().into_string().ok()?,
+                config::parse(&text).unwrap_or_default(),
+            ))
         })
         .collect();
     tapes.sort_by(|a, b| a.0.cmp(&b.0));
@@ -89,11 +112,18 @@ pub fn featured() -> Vec<(String, Config)> {
 }
 
 pub fn install_featured(name: &str, progress: impl FnMut(&str, Option<f32>)) -> Output {
-    run_install(vec!["install-featured".into(), name.into(), "--yes".into()], progress)
+    run_install(
+        vec!["install-featured".into(), name.into(), "--yes".into()],
+        progress,
+    )
 }
 
 fn install_args(source: &str, name: &str, branch: &str, dir: &str) -> Vec<String> {
-    let mut args = vec!["install".to_string(), source.to_string(), "--yes".to_string()];
+    let mut args = vec![
+        "install".to_string(),
+        source.to_string(),
+        "--yes".to_string(),
+    ];
     for (flag, value) in [("--name", name), ("--branch", branch), ("--dir", dir)] {
         if !value.is_empty() {
             args.push(flag.into());
@@ -102,4 +132,3 @@ fn install_args(source: &str, name: &str, branch: &str, dir: &str) -> Vec<String
     }
     args
 }
-
