@@ -33,7 +33,7 @@ A desktop app for [tapes](https://github.com/futurekismo-oss/tapes).
 ---
 
 <div align="center">
-  <img src="media/screenshot.png" alt="tapes-deck showing a shelf of tapes and the inserted tape" width="800">
+  <img src="media/showcase.png" alt="tapes-deck showing a shelf of tapes and the inserted tape" width="800">
 </div>
 
 ## What is this?
