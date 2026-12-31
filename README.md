@@ -117,6 +117,10 @@ rm ~/.local/bin/tapes-deck \
 
 An AppImage is just a file; delete it.
 
+### Dependencies
+
+- **polkit**: a few featured-tapes use pkexec and sudo. This doesn't affect you if you skip on the featured-tapes feature
+
 ---
 
 ## Roadmap
