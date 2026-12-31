@@ -5,9 +5,7 @@ pub fn describe(command: &str) -> String {
     let rest: Vec<&str> = words.collect();
 
     match program {
-        "hyprctl" if rest.first() == Some(&"reload") => {
-            "Reload Hyprland".to_string()
-        }
+        "hyprctl" if rest.first() == Some(&"reload") => "Reload Hyprland".to_string(),
         "hyprctl" => "Send a command to Hyprland".to_string(),
         "pkill" | "killall" => format!("Stop {}", stop_target(&rest)),
         "qs" | "quickshell" => match config_name(&rest) {
@@ -52,10 +50,7 @@ mod tests {
 
     #[test]
     fn explains_the_commands_the_featured_tapes_use() {
-        assert_eq!(
-            describe("hyprctl reload"),
-            "Reload Hyprland"
-        );
+        assert_eq!(describe("hyprctl reload"), "Reload Hyprland");
         assert_eq!(
             describe("pkill -x qs || true"),
             "Stop the shell that is running"

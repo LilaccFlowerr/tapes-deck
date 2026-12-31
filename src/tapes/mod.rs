@@ -10,9 +10,9 @@ pub use explain::describe as describe_hook;
 pub use types::{Details, Options, Output, Tape};
 
 use cli::{run, run_install};
-use std::path::PathBuf;
 pub use parse::{error, installed_tape};
 use parse::{parse_active, parse_details, parse_list};
+use std::path::PathBuf;
 
 fn with_options(mut args: Vec<String>, options: Options) -> Vec<String> {
     if options.dry_run {
@@ -40,8 +40,7 @@ pub fn delete(name: &str) -> Result<(), String> {
         return Err(format!("tape '{name}' does not exist"));
     }
 
-    std::fs::remove_dir_all(&dir)
-        .map_err(|e| format!("couldn't delete '{name}': {e}"))
+    std::fs::remove_dir_all(&dir).map_err(|e| format!("couldn't delete '{name}': {e}"))
 }
 
 pub fn details(name: &str) -> Details {
