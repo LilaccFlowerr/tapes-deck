@@ -2,6 +2,7 @@ import { Theme } from "../theme.slint";
 import { Cassette } from "../components/cassette.slint";
 import { FeaturedTape } from "../types.slint";
 import { View } from "../components/view.slint";
+import { DeleteDialog } from "../components/delete-dialog.slint";
 import { DitherAurora, DitherBadge, DitherBadgeVariant, DitherButton, DitherButtonSize, DitherButtonVariant, DitherDivider, DitherEmptyState, DitherGradient, DitherIllustration, DitherPalette, DitherProgressBar, DitherText } from "@dither/lib.slint";
 
 component Case inherits TouchArea {
@@ -76,6 +77,8 @@ export component FeaturedView inherits View {
 
     callback back();
     callback install(string);
+    callback delete-tape();
+    property <bool> show-delete-dialog;
 
     property <int> selected: 0;
     property <bool> tried;
@@ -207,6 +210,7 @@ export component FeaturedView inherits View {
             HorizontalLayout {
                 alignment: start;
                 padding-top: 12px;
+                spacing: 10px;
 
                 if !tape.installed: DitherButton {
                     width: 150px;
@@ -225,6 +229,18 @@ export component FeaturedView inherits View {
                     text: "already in your library";
                     variant: DitherBadgeVariant.outline;
                     color: root.accent;
+                }
+
+                if tape.installed: DitherButton {
+                    size: DitherButtonSize.sm;
+                    height: 25px;
+                    text: "";
+                    color: DitherPalette.red;
+                    clicked => {
+                        // tape.installed = false;
+                        // root.delete-tape();
+                        root.show-delete-dialog = true;
+                    }
                 }
             }
 
@@ -295,5 +311,16 @@ export component FeaturedView inherits View {
         height: 10px;
         border-width: 1.4px;
         border-color: Theme.text.with-alpha(0.8);
+    }
+
+    for tape[i] in root.featured: DeleteDialog {
+        open: root.show-delete-dialog && i == root.selected;
+        accent: DitherPalette.red;
+        dismissed => { root.show-delete-dialog = false; }
+        confirmed => {
+            root.show-delete-dialog = false;
+            root.delete-tape();
+            tape.installed = false;
+        }
     }
 }

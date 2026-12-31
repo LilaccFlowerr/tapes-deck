@@ -6,7 +6,7 @@ pub fn describe(command: &str) -> String {
 
     match program {
         "hyprctl" if rest.first() == Some(&"reload") => {
-            "Reload Hyprland so it picks up the config".to_string()
+            "Reload Hyprland".to_string()
         }
         "hyprctl" => "Send a command to Hyprland".to_string(),
         "pkill" | "killall" => format!("Stop {}", stop_target(&rest)),
@@ -20,11 +20,11 @@ pub fn describe(command: &str) -> String {
         "caelestia" if rest.first() == Some(&"scheme") => "Set the colours".to_string(),
         "notify-send" => "Show a notification".to_string(),
         "mkdir" => "Make a folder".to_string(),
-        "touch" => "Make an empty file if it isn't there".to_string(),
+        "touch" => "Make an empty file".to_string(),
         "sh" | "bash" if command.contains("caelestia scheme") => {
             "Pick the default colours if none are set yet".to_string()
         }
-        "sh" | "bash" => "Run a small script".to_string(),
+        "sh" | "bash" => "Run a script".to_string(),
         "" => String::new(),
         _ if command.ends_with('&') => "Start a program in the background".to_string(),
         _ => String::new(),
@@ -54,7 +54,7 @@ mod tests {
     fn explains_the_commands_the_featured_tapes_use() {
         assert_eq!(
             describe("hyprctl reload"),
-            "Reload Hyprland so it picks up the config"
+            "Reload Hyprland"
         );
         assert_eq!(
             describe("pkill -x qs || true"),

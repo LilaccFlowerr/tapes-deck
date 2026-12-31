@@ -1,0 +1,52 @@
+import { Theme } from "../theme.slint";
+import { DitherButton, DitherButtonVariant, DitherEngine, DitherText, DitherTheme, DitherPalette } from "@dither/lib.slint";
+import { Dialog } from "dialog.slint";
+
+export component DeleteDialog inherits Dialog {
+    callback confirmed();
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 16px;
+
+        HorizontalLayout {
+            alignment: start;
+
+            DitherText {
+                text: "Delete this tape?";
+                font-size: 32px;
+                ink: root.accent;
+                backdrop: DitherEngine.mix(DitherTheme.background, DitherTheme.foreground, 0.06);
+                animated: false;
+            }
+        }
+
+        Text {
+            text: "Are you sure you want to delete this tape?";
+            font-size: 15px;
+            color: Theme.text;
+            wrap: word-wrap;
+        }
+
+        HorizontalLayout {
+            alignment: end;
+            spacing: 16px;
+
+            DitherButton {
+                width: 130px;
+                text: "yes";
+                color: DitherPalette.red;
+                clicked => { root.confirmed(); }
+            }
+
+            DitherButton {
+                width: 110px;
+                text: "cancel";
+                variant: DitherButtonVariant.outline;
+                color: Theme.text-muted;
+                clicked => { root.dismissed(); }
+            }
+        }
+    }
+}
+

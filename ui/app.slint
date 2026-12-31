@@ -43,6 +43,7 @@ export component AppWindow inherits Window {
     pure callback describe-hook(string) -> string;
     callback edit-save();
     callback open-editor(int);
+    callback delete-tape();
 
     property <bool> elsewhere: root.adding || root.featuring || root.editing;
     property <bool> show-empty: !root.elsewhere && root.tapes.length == 0;
@@ -97,6 +98,7 @@ export component AppWindow inherits Window {
         progress-value: root.progress-value;
         back => { root.featuring = false; }
         install(name) => { root.install-featured(name); }
+        delete-tape() => { root.delete-tape(); }
     }
 
     EditorView {
@@ -115,5 +117,9 @@ export component AppWindow inherits Window {
         describe(command) => { root.describe-hook(command) }
         save => { root.edit-save(); }
         skip => { root.editing = false; }
+        delete => {
+            root.editing = false;
+            root.delete-tape();
+        }
     }
 }
