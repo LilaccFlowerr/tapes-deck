@@ -330,4 +330,14 @@ fn setup_editor(ui: &AppWindow) {
             Err(e) => ui.set_edit_error(e.into()),
         }
     });
+
+    let weak = ui.as_weak();
+    ui.on_delete_tape(move || {
+        let Some(ui) = weak.upgrade() else { return };
+        let tape = ui.get_edit_tape();
+        match tapes::delete(&tape) {
+            Ok(()) => load_tapes(&ui),
+            Err(e) => ui.set_edit_error(e.into()),
+        }
+    });
 }

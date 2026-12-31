@@ -10,6 +10,7 @@ pub use explain::describe as describe_hook;
 pub use types::{Details, Options, Output, Tape};
 
 use cli::{run, run_install};
+use std::path::PathBuf;
 pub use parse::{error, installed_tape};
 use parse::{parse_active, parse_details, parse_list};
 
@@ -25,6 +26,22 @@ fn with_options(mut args: Vec<String>, options: Options) -> Vec<String> {
 
 pub fn list() -> Vec<Tape> {
     parse_list(&run(["show"]).text)
+}
+
+pub fn delete(name: &str) -> Result<(), String> {
+    if name.trim().is_empty() || name.contains('/') || name.contains("..") {
+        return Err("invalid tape name".into());
+    }
+
+    let home = std::env::var_os("HOME").ok_or("HOME environment variable is not set")?;
+    let dir = PathBuf::from(home).join(".tapes").join(name);
+
+    if !dir.exists() {
+        return Err(format!("tape '{name}' does not exist"));
+    }
+
+    std::fs::remove_dir_all(&dir)
+        .map_err(|e| format!("couldn't delete '{name}': {e}"))
 }
 
 pub fn details(name: &str) -> Details {
