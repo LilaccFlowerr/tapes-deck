@@ -98,6 +98,7 @@ export component AppWindow inherits Window {
         progress-value: root.progress-value;
         back => { root.featuring = false; }
         install(name) => { root.install-featured(name); }
+        delete-tape() => { root.delete-tape(); }
     }
 
     EditorView {
