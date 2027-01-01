@@ -105,6 +105,11 @@ You need Rust, `pkg-config` and the fontconfig development files.
 The releases page also has the plain `tapes-deck-x86_64-unknown-linux-gnu` binary and a `.tgz`.
 tapes-deck needs `fontconfig` at runtime, which almost every desktop already has.
 
+### Dependencies
+
+- **Polkit GUI Auth agent**: a Polkit GUI authentication agent like `hyperpolkitagent` or `polkit-kde-agent` is required for some featured-tapes that run sudo and pkexec. Make sure to install a polkit auth agent before installing featured-tapes. See [https://wiki.archlinux.org/title/Polkit](https://wiki.archlinux.org/title/Polkit) for more information.
+
+
 ### Uninstalling
 
 If you used the install script:
@@ -117,9 +122,6 @@ rm ~/.local/bin/tapes-deck \
 
 An AppImage is just a file; delete it.
 
-### Dependencies
-
-- **polkit**: a few featured-tapes use pkexec and sudo. This doesn't affect you if you skip on the featured-tapes feature
 
 ---
 
