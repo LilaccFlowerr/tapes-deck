@@ -41,3 +41,6 @@ case ":$PATH:" in
   *) echo "Note: $BIN_DIR is not in your \$PATH. Add this to your shell config:"
      echo "  export PATH=\"$BIN_DIR:\$PATH\"" ;;
 esac
+
+echo "Please make sure to install a polkit authentication agent like hyperpolkit or polkit-kde-agent"
+echo "For more info: https://wiki.archlinux.org/title/Polkit"
