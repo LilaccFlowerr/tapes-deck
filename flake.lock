@@ -43,11 +43,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1798460774,
-        "narHash": "sha256-LDaaSF/uw0BxXcNJoJCY8O1aMv2JMQN3a47NRvJlaeM=",
+        "lastModified": 1798547684,
+        "narHash": "sha256-gBG7oGcYtB2yz/I/Kp0VBvFoDIwiV6cP8eW0gUQxvVo=",
         "owner": "futurekismo-oss",
         "repo": "tapes",
-        "rev": "801256c5396c8cd8143dd377b50cb5cb88e406f2",
+        "rev": "e9a3f744e2e9f543397d0a1df5e3c38bf6bd9b53",
         "type": "github"
       },
       "original": {
